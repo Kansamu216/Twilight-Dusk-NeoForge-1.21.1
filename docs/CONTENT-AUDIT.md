@@ -323,7 +323,7 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 | 箭护甲穿透 40% / 50% | 已完成 | `ArrowPenetrationMath` + `KnightArrowArmorMixin`、`KnightArrowPlayerArmorMixin` |
 | 箭附魔穿透 10% / 15% | 已完成 | `KnightArrowEnchantmentMixin` |
 | 幻影箭半重力 | 已完成 | `PhantomArrowGravityMixin` |
-| `isInfinite` 恒 false | **受阻** | 1.21.1 `ArrowItem` 已无 `isInfinite(ItemStack, ItemStack, Player)`；已从代码中移除，记录为已知差异 |
+| `isInfinite` 恒 false | **已完成（并更正此前的误判）** | 方法并未消失，NeoForge 21.1.209 把第三参数从 `Player` 改成了 `LivingEntity`。上一轮编译失败是签名不匹配，不是方法缺失。已按新签名恢复覆写 |
 | 骑士长矛整批 | 未开始 | 见 11.2 |
 
 ### 12.1 Mixin 基建说明
@@ -361,3 +361,16 @@ CI 已确认 `@WrapOperation`/`@ModifyVariable` 所需的 MixinExtras 在 NeoFor
 2. 原版剑列表变化时需同步自定义标签
 3. 若目标版本支持 `!` 排除语法，可简化为 `["#minecraft:enchantable/sword", "!twilight_dusk:knight_hammer"]`
 4. 确认目标版本是否有新增逻辑读取 `#minecraft:swords`（避免把战锤当剑处理）
+
+
+### 12.3 无限附魔消耗链路（已核实的 1.21.1 事实）
+
+链路：`BowItem.releaseUsing` / `CrossbowItem.tryLoadProjectiles` → `ProjectileWeaponItem.draw` → `ProjectileWeaponItem.useAmmo`。
+
+NeoForge 21.1.209 的 `useAmmo` 中，箭矢「免费」只有三种来源：创造模式 `hasInfiniteMaterials()`、`ArrowItem.isInfinite(...)` 返回 true、多重射击的 `intangable`。除此之外走 `EnchantmentHelper.processAmmoUse`。
+
+无限附魔本身通过 `data/minecraft/enchantment/infinity.json` 的 `ammo_use` 效果生效，其 `match_tool` predicate 是 `items: "minecraft:arrow"` —— **只匹配原版箭**。因此 `knight_arrow` 与 `phantom_knight_arrow` 在无限弓下本来就会被消耗。
+
+结论：**即使不加覆写，默认行为也已符合原项目**。保留覆写的作用是把原项目的显式契约固化，并防止未来 NeoForge 或数据包把 `ammo_use` 扩展到全部箭矢时行为漂移。
+
+**更正**：上一轮文档里「`isInfinite` 已不存在」是错误结论，实际是签名变化。
