@@ -82,13 +82,14 @@
 
 ## 五、仍需人工确认
 
-| 项 | 疑点 | 建议 |
+| 项 | 状态 | 结论 |
 | --- | --- | --- |
-| 青蛙击杀迷宫史莱姆的额外掉落 | 剔除 `maze_gel` 后，该奖励尚未落地。应给暮色森林的 `maze_slime_ball` 还是给本模组新物品？ | 倾向直接给 `TFItems.MAZE_SLIME_BALL`，需在暮色森林集成批次确认 |
-| `dusk_tadpole_bucket` | 暮色森林无蝌蚪，但 Minecraft 有 `MobBucketItem` 可直接复用 | 迁移时确认桶物品实现方式 |
-| 刷怪蛋 5 项 | 原项目用 Forge 专有 `ForgeSpawnEggItem` | 迁移时改用原版 `SpawnEggItem`，不保留 Forge 类 |
-| 湖鱼/水母是否并入暮色森林标签 | 暮色森林有自有实体标签体系 | 需确认是否加入 |
-| `dried_tower_spirit` 模型与纹理 | 当前用 `minecraft:block/stone` 占位，与原项目自定义模型差距大 | 随方块资源批次补齐 |
+| 刷怪蛋 | **已落地** | 改用 Minecraft 原版 `SpawnEggItem`（1.21.1 验证通过），`dusk_frog_spawn_egg`、`sunset_elf_spawn_egg` 已注册；其余 3 个随对应实体迁移加入 |
+| `dusk_tadpole_bucket` | **已落地** | 使用原版 `MobBucketItem` + `Fluids.WATER` + `SoundEvents.BUCKET_EMPTY_FISH`；暮光蝌蚪实现 `getBucketItemStack()` 与 `getPickupSound()` |
+| `dried_tower_spirit` 模型与纹理 | **已落地** | 补齐 28 张纹理、4 阶段 x 4 朝向 blockstate、方块模型与物品模型；方块已改为专用类，支持四阶段与含水状态 |
+| 青蛙击杀迷宫史莱姆的额外掉落 | 待定 | 代码需引用暮色森林 `MazeSlime` 与 `maze_slime_ball`，随暮色森林集成批次处理 |
+| 湖鱼/水母是否并入暮色森林标签 | 待定 | 属数据设计取舍，需要明确目标标签集合，保留为争议项 |
+| `dried_tower_spirit` 第 4 阶段 | 待定 | 原设计第 4 次喂食生成高塔乐魂幼体，该实体尚未迁移；当前实现停在第 3 阶段并保持材料不消耗，避免无产物消耗 |
 
 ---
 

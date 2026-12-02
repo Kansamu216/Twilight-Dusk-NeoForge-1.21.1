@@ -28,9 +28,9 @@
 | 注册表 | 内容 |
 | --- | --- |
 | 方块 | `dried_tower_spirit`、`dusk_frogspawn` |
-| 物品 | 上述两方块物品 + `phantom_ingot`、`phantom_armor_plate`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` |
+| 物品 | 上述两方块物品 + `phantom_ingot`、`phantom_armor_plate`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` + `dusk_frog_spawn_egg`、`sunset_elf_spawn_egg`、`dusk_tadpole_bucket` |
 | 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf` |
-| 音效 | 8 个音效事件（矛 3 个、高塔乐魂 5 个），配套 67 个音频文件 |
+| 音效 | 16 个音效事件（矛 3、高塔乐魂 5、失水方块 8），配套 67 个音频文件 |
 | 创造模式标签 | `main` |
 | 配置 | `twilight_lootr_enabled`、`fix_weather_command`、`phantom_knight_tools`、`scepter_retexture` |
 
@@ -49,7 +49,7 @@
 
 - 6 个基础材料物品模型与纹理
 - `dusk_frogspawn` 方块状态、1.5 像素扁平贴片模型、纹理（自定义孵化逻辑，孵化暮光蝌蚪）
-- `dried_tower_spirit` 方块状态与临时模型（沿用原版石头模型，待专用模型）
+- `dried_tower_spirit` 完整资源：28 张纹理、4 阶段 × 4 朝向 blockstate、方块模型与物品模型
 - 67 个音频文件与完整 `sounds.json`（22 条，与音频文件一一对应，无悬空引用）
 
 ### 重复内容整理
@@ -60,7 +60,8 @@
 - 剔除：`maze_gel`（暮色森林已有 `maze_slime_ball` 承担同一材料职责）
 - 保留：`phantom_ingot` 系列（以暮色森林材料合成的升级合金）、炽铁斧/锹/镰、冰镐、娜迦武器、勋章、全部实体、高塔乐魂与矛音效
 - 已回滚：上一版按 Minecraft 原版基准误删的音效与蛙卵改造
-- 争议项：迷宫史莱姆额外掉落归属、蝌蚪桶、刷怪蛋、鱼类标签、`dried_tower_spirit` 模型
+- 已收敛：刷怪蛋改用原版 `SpawnEggItem`、蝌蚪桶用原版 `MobBucketItem`、`dried_tower_spirit` 资源与方块逻辑补齐
+- 剩余争议：迷宫史莱姆额外掉落归属、鱼类标签、失水方块第 4 阶段（待高塔乐魂实体）
 
 ## 待迁移模块
 
@@ -88,6 +89,8 @@
 | `Tadpole` 类型 | 1.21.1 的 `Tadpole` **不是** `AgeableMob`，没有 `setAge`/`ageBoundaryReached`，成长必须自定义计数 |
 | `Tadpole` Brain | `brainProvider()` 与 `getBrain()` 为 `final`，Brain 泛型固定为 `Brain<Tadpole>`，AI 需按 `Tadpole` 编写 |
 | `defineSynchedData` | 1.21.1 签名为 `defineSynchedData(SynchedEntityData.Builder)` |
+| 方块编解码 | 1.21.1 自定义方块必须实现 `codec()`，否则 `HorizontalDirectionalBlock` 为抽象类 |
+| 方块交互 | 1.21.1 物品点击方块走 `useItemOn(ItemStack, BlockState, Level, BlockPos, Player, InteractionHand, BlockHitResult)`，返回 `ItemInteractionResult`；不再覆盖旧 `use` |
 | `Frog.checkFrogSpawnRules` | 与子类同擦除签名冲突，改用自有判定 `checkDuskFrogSpawnRules` |
 | 繁殖钩子 | `spawnChildFromBreeding(ServerLevel, Animal)` 与 `finalizeSpawnChildFromBreeding(ServerLevel, Animal, AgeableMob)` 已由 CI 验证 |
 | Curios | 1.21.1 使用 Curios 9.x，接口与 5.x 不同 |
