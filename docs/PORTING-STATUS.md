@@ -62,7 +62,7 @@
 - 已回滚：上一版按 Minecraft 原版基准误删的音效与蛙卵改造
 - 已收敛：刷怪蛋改用原版 `SpawnEggItem`、蝌蚪桶用原版 `MobBucketItem`、`dried_tower_spirit` 资源与方块逻辑补齐
 - 提前移植排查：药水瓶、骨灰盒行为、幻影骑士武器显示、炽铁本体点燃、wip 标签补丁均判定为重复，不再移植（详见 CONTENT-AUDIT 第七节）
-- 已落地：暮光青蛙击杀迷宫史莱姆掉落 `twilightforest:maze_slime_ball`
+- 已落地：暮光青蛙击杀迷宫史莱姆掉落 `twilightforest:maze_slime_ball`（运行时按注册名查找，兼容不同 TF 构建）
 - 剩余争议：鱼类标签、失水方块第 4 阶段（待高塔乐魂实体）
 
 ## 待迁移模块
