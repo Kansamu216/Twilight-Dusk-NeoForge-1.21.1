@@ -19,6 +19,7 @@
     "MinecraftSpearAttackMixin",
     "SpearChargeArmMixin",
     "SpearHandRenderMixin",
+    "SpearKineticHitMixin",
     "SpearPickMixin",
     "SpearSwingAnimationMixin",
     "SpearThirdPersonItemMixin",
