@@ -41,6 +41,7 @@
 - `dried_tower_spirit` 四阶段方块逻辑与完整资源（28 纹理 / 4 阶段模型）
 - 暮光青蛙击杀迷宫史莱姆掉落暮色森林迷宫史莱姆球
 - 已排查并排除对暮色森林 1.21.1 内容的重复实现（药水瓶、骨灰盒、幻影骑士渲染、炽铁点燃、wip 标签）
+- 4 个生物群系生成修饰器（青蛙、夕灵、暮光深湖水生生物）
 - 实体注册：`dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`
 - 实体属性注册与生成放置注册（NeoForge 1.21.1 事件）
 - 暮光蝌蚪：自定义成长逻辑 + Brain/AI

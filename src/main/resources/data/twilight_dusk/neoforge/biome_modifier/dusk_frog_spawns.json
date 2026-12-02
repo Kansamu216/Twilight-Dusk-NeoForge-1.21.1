@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "twilightforest:swamp",
+  "spawners": [
+    {
+      "type": "twilight_dusk:dusk_frog",
+      "weight": 40,
+      "minCount": 2,
+      "maxCount": 4
+    }
+  ]
+}

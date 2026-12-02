@@ -88,8 +88,8 @@
 | `dusk_tadpole_bucket` | **已落地** | 使用原版 `MobBucketItem` + `Fluids.WATER` + `SoundEvents.BUCKET_EMPTY_FISH`；暮光蝌蚪实现 `getBucketItemStack()` 与 `getPickupSound()` |
 | `dried_tower_spirit` 模型与纹理 | **已落地** | 补齐 28 张纹理、4 阶段 x 4 朝向 blockstate、方块模型与物品模型；方块已改为专用类，支持四阶段与含水状态 |
 | 青蛙击杀迷宫史莱姆的额外掉落 | **已落地** | `event/ModCombatEvents` 直接掉落 `twilightforest:maze_slime_ball`（1–2 个），不再注册等价物品 |
-| 湖鱼/水母是否并入暮色森林标签 | 待定 | 属数据设计取舍，需要明确目标标签集合，保留为争议项 |
-| `dried_tower_spirit` 第 4 阶段 | 待定 | 原设计第 4 次喂食生成高塔乐魂幼体，该实体尚未迁移；当前实现停在第 3 阶段并保持材料不消耗，避免无产物消耗 |
+| 湖鱼/水母是否并入暮色森林标签 | **按原项目设计：不加标签** | 原项目未为湖鱼/水母添加任何标签，只在 `forge/biome_modifier/twilight_lake_aquatics.json` 里给 `twilightforest:lake` 增加生成。已在 1.21.1 上以 `neoforge:add_spawns` 等价落地 |
+| `dried_tower_spirit` 第 4 阶段 | **按原项目设计：生成高塔乐魂幼体** | 原设计第 4 次喂食创建 `TOWER_SPIRIT` 幼体，播放 `GHASTLING_SPAWN` 音效，并把方块替换为水或空气。当前高塔乐魂实体尚未迁移，因此 `advance()` 暂返回 `false` 且不消耗材料；实体迁移后按原设计接入 |
 
 ---
 
