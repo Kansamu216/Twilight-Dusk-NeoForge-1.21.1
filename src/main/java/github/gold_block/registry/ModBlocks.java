@@ -5,6 +5,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -16,10 +17,12 @@ public final class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.5F).noOcclusion()
                     .sound(SoundType.STONE));
 
-    public static final DeferredBlock<Block> DUSK_FROGSPAWN = BLOCKS.registerSimpleBlock(
+    public static final DeferredBlock<Block> DUSK_FROGSPAWN = BLOCKS.register(
             "dusk_frogspawn",
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).instabreak().noOcclusion()
-                    .noCollission().sound(SoundType.FROGSPAWN));
+            () -> new github.gold_block.block.DuskFrogspawnBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).instabreak().noOcclusion()
+                            .noCollission().sound(SoundType.FROGSPAWN)
+                            .pushReaction(PushReaction.DESTROY)));
 
     private ModBlocks() {
     }
