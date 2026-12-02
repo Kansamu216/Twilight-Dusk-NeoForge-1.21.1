@@ -38,3 +38,10 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+### 运行日志与本地配置 ###
+logs/
+*.log
+*.log.gz
+crash-reports/
+local.properties
