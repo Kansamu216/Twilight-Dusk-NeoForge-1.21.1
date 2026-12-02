@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "twilight_dusk:knight_hammer"
+    "twilight_dusk:knight_hammer",
+    "twilight_dusk:phantom_sword",
+    "twilight_dusk:magic_sword",
+    "twilight_dusk:naga_curved_sword"
   ]
 }
