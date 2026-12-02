@@ -19,7 +19,7 @@ public class KnightArrowItem extends ArrowItem {
     }
 
     @Override
-    public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter) {
+    public AbstractArrow createArrow(Level level, ItemStack ammo, LivingEntity shooter, ItemStack weapon) {
         return phantom ? new PhantomKnightArrow(level, shooter) : new KnightArrow(level, shooter);
     }
 }
