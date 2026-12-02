@@ -5,6 +5,7 @@ import github.gold_block.entity.DuskFrog;
 import github.gold_block.entity.DuskTadpole;
 import github.gold_block.entity.LakeFish;
 import github.gold_block.entity.TowerSpirit;
+import github.gold_block.entity.StrongholdSlime;
 import github.gold_block.entity.SunsetElf;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
@@ -28,6 +29,9 @@ public final class ModEntities {
             "glow_cod", LakeFish.GlowCod::new, MobCategory.WATER_AMBIENT, 0.42F, 0.32F, 6);
     public static final DeferredHolder<EntityType<?>, EntityType<Squid>> JELLYFISH = register(
             "jellyfish", Squid::new, MobCategory.WATER_CREATURE, 0.43F, 1.04F, 6);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<StrongholdSlime>> STRONGHOLD_SLIME = register(
+            "stronghold_slime", StrongholdSlime::new, MobCategory.MONSTER, 2.04F, 2.04F, 10);
 
     public static final DeferredHolder<EntityType<?>, EntityType<TowerSpirit>> TOWER_SPIRIT = register(
             "tower_spirit", TowerSpirit::new, MobCategory.CREATURE, 4.0F, 4.0F, 10);
