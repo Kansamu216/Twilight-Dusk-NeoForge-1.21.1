@@ -29,18 +29,21 @@
 | --- | --- |
 | 方块 | `dried_tower_spirit`、`dusk_frogspawn` |
 | 物品 | 上述两方块物品 + `phantom_ingot`、`phantom_armor_plate`、`maze_gel`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` |
-| 实体 | `dusk_frog`、`dusk_tadpole` |
+| 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf` |
 | 音效 | 8 个音效事件（矛 3 个、高塔乐魂 5 个） |
 | 创造模式标签 | `main` |
 | 配置 | `twilight_lootr_enabled`、`fix_weather_command`、`phantom_knight_tools`、`scepter_retexture` |
 
 ### 实体
 
-- `DuskFrog`：继承原版 `Frog`，已注册属性与自有生成判定，Brain 行为尚未迁移
-- `DuskTadpole`：继承原版 `Tadpole`，已实现自定义成长计时（24000 tick）并转换为 `DuskFrog`
-- 属性注册：`EntityAttributeCreationEvent`
+- `DuskFrog`：继承原版 `Frog`；已注册属性、自有生成判定，并通过 `spawnChildFromBreeding` 繁殖出暮光蝌蚪。Brain 仍为原版实现，自定义 AI 待迁移
+- `DuskTadpole`：继承原版 `Tadpole`；已实现自定义成长计时（24000 tick）并转换为 `DuskFrog`，Brain/AI 已迁移（CORE/IDLE 活动、受惊、注视、游动、受引诱）
+- `LakeFish.BlackCarp` / `LakeFish.GlowCod`：继承原版 `Cod`，禁用水桶交互与掉落水桶
+- `Jellyfish`：沿用原版 `Squid` 行为
+- `SunsetElf`：继承原版 `Allay`，禁用物品交互/拾取，四种外观变种，NBT 越界编号取模收敛
+- 属性注册：`EntityAttributeCreationEvent`（6 种）
 - 生成放置：`RegisterSpawnPlacementsEvent`
-- 生成判定：青蛙要求脚下方块属于 `#minecraft:frogs_spawnable_on` 且光照 > 4；蝌蚪要求所在位置为水
+- 生成判定：青蛙要求 `#minecraft:frogs_spawnable_on` 且光照 > 4；蝌蚪/湖鱼/水母要求位置为水；夕灵要求 `#minecraft:animals_spawnable_on` 且光照 > 8
 
 ### 资源
 
@@ -53,11 +56,11 @@
 
 按计划顺序：
 
-1. **实体 AI**：青蛙/蝌蚪 Brain、行为、记忆模块
-2. **青蛙变种**：swamp / lake / labyrinth，需要 Twilight Forest 生物群系与结构判定
-3. **其余实体**：地牢史莱姆、哥布林德鲁伊、夕灵、高塔乐魂、忠诚阿白、水生生物
+1. **暮光青蛙自定义 AI**：原项目 `DuskFrogAi` 是整份 `FrogAi` 拷贝，且繁殖物品依赖 `TFBlocks.FIREFLY` / `TFBlocks.CICADA`。本轮受「不得引入旧 Twilight Forest import」约束，改为下一轮先实现自有物品标签 `#twilight_dusk:frog_food` 与对应 `SensorType`，再接入 Brain
+2. **青蛙变种**：swamp / lake / labyrinth，需要 Twilight Forest 生物群系与结构判定，计划以隔离接口 `TwilightForestBiomeAccess` 实现，缺省回退到 swamp
+3. **其余实体**：地牢史莱姆、哥布林德鲁伊、高塔乐魂、忠诚的阿白（均依赖 Twilight Forest 内部类）
 4. **投射物**：骑士箭、幻影骑士箭、炎爆弹
-5. **物品行为**：工具、武器、权杖、勋章、怀表、Sprit Harness
+5. **物品行为**：工具、武器、权杖、勋章、怀表、Spirit Harness
 6. **战斗系统**：伤害事件、护甲穿透、眩晕效果
 7. **Boss 联动**：巫妖、幻影骑士、雪女王
 8. **结构与世界生成**
@@ -71,8 +74,12 @@
 | 项 | 说明 |
 | --- | --- |
 | `finalizeSpawn` | 1.21.1 为 4 参数，已移除 1.20.1 的 `CompoundTag` 参数 |
-| Tadpole 包路径 | 1.21.1 为 `net.minecraft.world.entity.animal.frog.Tadpole` |
+| `Animal` 包路径 | 1.21.1 为 `net.minecraft.world.entity.animal.Animal`，不再位于 `world.entity` |
+| `Tadpole` 类型 | 1.21.1 的 `Tadpole` **不是** `AgeableMob`，没有 `setAge`/`ageBoundaryReached`，成长必须自定义计数 |
+| `Tadpole` Brain | `brainProvider()` 与 `getBrain()` 为 `final`，Brain 泛型固定为 `Brain<Tadpole>`，AI 需按 `Tadpole` 编写 |
+| `defineSynchedData` | 1.21.1 签名为 `defineSynchedData(SynchedEntityData.Builder)` |
 | `Frog.checkFrogSpawnRules` | 与子类同擦除签名冲突，改用自有判定 `checkDuskFrogSpawnRules` |
+| 繁殖钩子 | `spawnChildFromBreeding(ServerLevel, Animal)` 与 `finalizeSpawnChildFromBreeding(ServerLevel, Animal, AgeableMob)` 已由 CI 验证 |
 | Curios | 1.21.1 使用 Curios 9.x，接口与 5.x 不同 |
 | Forge 事件 | 全部改为 `net.neoforged.neoforge.event.*` |
 | 数据组件 | 1.21.1 使用 `DataComponentType` 替代部分 NBT |
@@ -82,8 +89,11 @@
 | 检查 | 结果 |
 | --- | --- |
 | `./gradlew build`（GitHub Actions, ubuntu + JDK 21） | 通过 |
+| 青蛙繁殖钩子签名试探（故意失败一次以取得真实签名） | 已确认 `spawnChildFromBreeding(ServerLevel, Animal)` |
+| 蝌蚪 Brain 泛型试探 | 已确认 `brainProvider()`/`getBrain()` 为 final，Brain 固定 `Brain<Tadpole>` |
 | JSON 资源语法 | 通过 |
 | Forge / 旧 Twilight Forest / Curios / Lootr / Mixin 残留 import 扫描 | 无 |
 | 客户端启动 | 未验证 |
 | 专用服务端启动 | 未验证 |
 | 联机与存档 | 未验证 |
+| 运行时行为（繁殖、成长、生成） | 未验证，需真实客户端测试 |

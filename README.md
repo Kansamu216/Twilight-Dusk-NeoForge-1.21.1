@@ -36,15 +36,18 @@
 - 基础音效注册与 6 个矛音效资源
 - 创造模式标签页
 - 基础资源：物品模型、方块状态、方块模型、物品纹理
-- 实体注册骨架：`dusk_frog`、`dusk_tadpole`
+- 实体注册：`dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`
 - 实体属性注册与生成放置注册（NeoForge 1.21.1 事件）
-- 暮光蝌蚪自定义成长逻辑（可成长为新版暮光青蛙）
+- 暮光蝌蚪：自定义成长逻辑 + Brain/AI
+- 暮光青蛙：繁殖产出暮光蝌蚪
+- 夕灵：四种外观变种、禁用物品交互
+- 湖鱼与水母：禁用水桶捕捉、水中生成判定
 
 ## 尚未完成
 
-- 实体 Brain / AI（青蛙与蝌蚪的自定义行为）
+- 暮光青蛙自定义 Brain/AI（需要先建立自有物品标签与 Sensor）
 - 青蛙变种（swamp / lake / labyrinth）与 Twilight Forest 生物群系判定
-- 其余 11 种实体与投射物
+- 其余 7 种实体与全部投射物
 - 战斗系统、Boss 强化、结构、世界生成
 - Lootr / Curios / Jade / JEI 兼容
 - 客户端渲染器、模型、GUI
