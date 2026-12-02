@@ -96,6 +96,17 @@ public class DuskTadpole extends Tadpole {
     }
 
     @Override
+    public net.minecraft.world.item.ItemStack getBucketItemStack() {
+        return new net.minecraft.world.item.ItemStack(
+                github.gold_block.registry.ModItems.DUSK_TADPOLE_BUCKET.get());
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent getPickupSound() {
+        return SoundEvents.BUCKET_FILL_TADPOLE;
+    }
+
+    @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("TwilightDuskGrowthAge", this.growthAge);

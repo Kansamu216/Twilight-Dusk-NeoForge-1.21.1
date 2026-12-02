@@ -23,6 +23,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.AURORA_ICE_HEART.get());
                         output.accept(ModItems.DRIED_TOWER_SPIRIT.get());
                         output.accept(ModItems.DUSK_FROGSPAWN.get());
+                        output.accept(ModItems.DUSK_FROG_SPAWN_EGG.get());
+                        output.accept(ModItems.SUNSET_ELF_SPAWN_EGG.get());
+                        output.accept(ModItems.DUSK_TADPOLE_BUCKET.get());
                     })
                     .build());
 
