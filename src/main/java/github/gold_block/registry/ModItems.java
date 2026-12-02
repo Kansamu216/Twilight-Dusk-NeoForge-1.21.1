@@ -3,12 +3,14 @@ package github.gold_block.registry;
 import github.gold_block.TwilightDusk;
 import net.minecraft.sounds.SoundEvents;
 import github.gold_block.item.BurstScepterItem;
+import github.gold_block.item.FrostyPickItem;
 import github.gold_block.item.KnightArrowItem;
 import github.gold_block.item.MagicSwordItem;
 import github.gold_block.item.NagaCurvedSwordItem;
 import github.gold_block.item.PhantomAxeItem;
 import github.gold_block.item.PhantomPickaxeItem;
 import github.gold_block.item.PhantomSwordItem;
+import github.gold_block.item.TowerDestroyerItem;
 import github.gold_block.util.ModTiers;
 import github.gold_block.item.SpiritHarnessItem;
 import java.util.Collections;
@@ -62,6 +64,11 @@ public final class ModItems {
     public static final DeferredItem<Item> PHANTOM_AXE = ITEMS.register("phantom_axe",
             () -> new PhantomAxeItem(ModTiers.PHANTOM, 8.0F, -3.0F,
                     new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final DeferredItem<Item> FROSTY_PICK = ITEMS.register("frosty_pick",
+            () -> new FrostyPickItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> TOWER_DESTROYER = ITEMS.register("tower_destroyer",
+            () -> new TowerDestroyerItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<Item> MAGIC_SWORD = ITEMS.register("magic_sword",
             () -> new MagicSwordItem(new Item.Properties().durability(250).rarity(Rarity.UNCOMMON)));

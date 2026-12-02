@@ -29,6 +29,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.PHANTOM_SWORD.get());
                         output.accept(ModItems.PHANTOM_PICKAXE.get());
                         output.accept(ModItems.PHANTOM_AXE.get());
+                        output.accept(ModItems.FROSTY_PICK.get());
+                        output.accept(ModItems.TOWER_DESTROYER.get());
                         output.accept(ModItems.MAGIC_SWORD.get());
                         output.accept(ModItems.NAGA_CURVED_SWORD.get());
                         output.accept(ModItems.BURST_SCEPTER.get());
