@@ -65,19 +65,8 @@ public class DuskTadpole extends Tadpole {
     }
 
     @Override
-    protected Brain.Provider<DuskTadpole> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
-    }
-
-    @Override
     protected Brain<?> makeBrain(Dynamic<?> dynamic) {
         return DuskTadpoleAi.makeBrain(this.brainProvider().makeBrain(dynamic));
-    }
-
-    @SuppressWarnings("unchecked")
-    @Override
-    public Brain<DuskTadpole> getBrain() {
-        return (Brain<DuskTadpole>) super.getBrain();
     }
 
     @Override
