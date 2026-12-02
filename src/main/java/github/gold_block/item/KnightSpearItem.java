@@ -299,7 +299,8 @@ public class KnightSpearItem extends SwordItem {
                 server.sendParticles(ParticleTypes.DAMAGE_INDICATOR, target.getX(), target.getY(0.5D),
                         target.getZ(), (int) (healthLost * 0.5F), 0.1D, 0.0D, 0.1D, 0.2D);
             }
-            int fireAspect = EnchantmentHelper.getEnchantmentLevel(Enchantments.FIRE_ASPECT, attacker);
+            int fireAspect = EnchantmentHelper.getEnchantmentLevel(
+                    attacker.level().registryAccess().holderOrThrow(Enchantments.FIRE_ASPECT), attacker);
             if (fireAspect > 0 && !livingTarget.isOnFire()) {
                 livingTarget.igniteForSeconds(fireAspect * 4);
             }
