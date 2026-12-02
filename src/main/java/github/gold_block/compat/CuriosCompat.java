@@ -57,6 +57,13 @@ public final class CuriosCompat {
             return this.stack;
         }
 
+        /**
+         * 属性加成。
+         *
+         * <p>Curios 9.x 已把推荐入口改为 {@code getDefaultCurioAttributeModifiers()}，
+         * 但该方法依赖的 {@code CurioAttributeModifiers.Entry} 构造方式尚无法在离线环境确认，
+         * 因此暂时沿用仍可用的 {@code getAttributeModifiers}，待确认新 API 后再切换。</p>
+         */
         @Override
         @SuppressWarnings("deprecation")
         public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(SlotContext slotContext,
