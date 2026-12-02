@@ -6,15 +6,16 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+/**
+ * 音效注册。
+ *
+ * <p>只保留已有音频资源且已确认用途的条目。高塔乐魂、幽魂幼体等音效随对应实体迁移时
+ * 再一并加入资源与注册，避免出现「已注册但无音频文件」的悬空引用。</p>
+ */
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
             DeferredRegister.create(Registries.SOUND_EVENT, TwilightDusk.MODID);
 
-    public static final DeferredHolder<SoundEvent, SoundEvent> TOWER_SPIRIT_AMBIENT = register("tower_spirit_ambient");
-    public static final DeferredHolder<SoundEvent, SoundEvent> TOWER_SPIRIT_HURT = register("tower_spirit_hurt");
-    public static final DeferredHolder<SoundEvent, SoundEvent> TOWER_SPIRIT_DEATH = register("tower_spirit_death");
-    public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HARNESS_EQUIP = register("tower_spirit_harness_equip");
-    public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_HARNESS_UNEQUIP = register("tower_spirit_harness_unequip");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEAR_USE = register("spear_use");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEAR_ATTACK = register("spear_attack");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEAR_HIT = register("spear_hit");
