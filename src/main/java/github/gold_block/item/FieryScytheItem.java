@@ -112,7 +112,7 @@ public class FieryScytheItem extends SwordItem implements FieryTool {
     }
 
     @Override
-    public boolean isCorrectToolForDrops(BlockState state) {
+    public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
         return canMine(state);
     }
 
