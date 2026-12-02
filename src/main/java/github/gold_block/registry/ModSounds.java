@@ -34,6 +34,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_STEP = register("block.dried_ghast.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_TRANSITION = register("block.dried_ghast.transition");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_GOGGLES_UP = register("tower_spirit_goggles_up");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPIRIT_GOGGLES_DOWN = register("tower_spirit_goggles_down");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> GHASTLING_SPAWN = register("tower_ghastling_spawn");
     public static final DeferredHolder<SoundEvent, SoundEvent> GHASTLING_AMBIENT = register("tower_ghastling_ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> GHASTLING_HURT = register("tower_ghastling_hurt");

@@ -3,6 +3,7 @@ package github.gold_block.event;
 import github.gold_block.entity.DuskFrog;
 import github.gold_block.entity.DuskTadpole;
 import github.gold_block.entity.SunsetElf;
+import github.gold_block.entity.TowerSpirit;
 import github.gold_block.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -38,6 +39,7 @@ public final class ModEntityEvents {
         event.put(ModEntities.GLOW_COD.get(), AbstractFish.createAttributes().build());
         event.put(ModEntities.JELLYFISH.get(), Squid.createAttributes().build());
         event.put(ModEntities.SUNSET_ELF.get(), Allay.createAttributes().build());
+        event.put(ModEntities.TOWER_SPIRIT.get(), TowerSpirit.createAttributes().build());
     }
 
     private static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {

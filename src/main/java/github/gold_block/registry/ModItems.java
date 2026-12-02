@@ -2,7 +2,12 @@ package github.gold_block.registry;
 
 import github.gold_block.TwilightDusk;
 import net.minecraft.sounds.SoundEvents;
+import github.gold_block.item.SpiritHarnessItem;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.SpawnEggItem;
@@ -38,6 +43,21 @@ public final class ModItems {
     public static final DeferredItem<Item> DUSK_TADPOLE_BUCKET = ITEMS.register("dusk_tadpole_bucket",
             () -> new MobBucketItem(ModEntities.DUSK_TADPOLE.get(), Fluids.WATER,
                     SoundEvents.BUCKET_EMPTY_FISH, new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> TOWER_SPIRIT_SPAWN_EGG = ITEMS.register("tower_spirit_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.TOWER_SPIRIT.get(), 0xFFF0E9, 0xE66F68, new Item.Properties()));
+
+    /** 16 色挽具，颜色作为物品字段保存，装备与装卸由高塔乐魂处理。 */
+    public static final Map<DyeColor, DeferredItem<Item>> SPIRIT_HARNESSES = registerHarnesses();
+
+    private static Map<DyeColor, DeferredItem<Item>> registerHarnesses() {
+        Map<DyeColor, DeferredItem<Item>> harnesses = new EnumMap<>(DyeColor.class);
+        for (DyeColor color : DyeColor.values()) {
+            harnesses.put(color, ITEMS.register(color.getName() + "_harness",
+                    () -> new SpiritHarnessItem(color, new Item.Properties().stacksTo(1))));
+        }
+        return Collections.unmodifiableMap(harnesses);
+    }
 
     private ModItems() {
     }
