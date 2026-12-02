@@ -225,3 +225,44 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 | NBT 改为数据组件 | `item/flask/FlaskState.java:18,27` |
 | `appendHoverText` 参数改 `TooltipContext` | 17 处物品重写点 |
 | Curios 升级到 NeoForge 版 | `item/TimeWatchItem.java:19-20`、`item/medal/MedalItem.java:20-21` |
+
+---
+
+## 十、联动模组清单与适配状态
+
+依据对原项目的全库检索（运行时检测、第三方 import、构建声明、数据文件命名空间）得出。
+
+### 10.1 原项目联动模组总览
+
+| 模组 | modid | 原依赖性质 | 联动方式 | 1.21.1 风险 |
+| --- | --- | --- | --- | --- |
+| The Twilight Forest | `twilightforest` | 必需 | 直接 import + 9 个 Mixin + 大量数据文件 | 高 |
+| Curios API | `curios` | 必需 | 直接 import + 槽位数据 | 中 |
+| Lootr | `lootr` | 可选（`ModList.isLoaded` 门控） | **继承** Lootr 内部类 + 数据标签 | 高 |
+| Jade | `jade` | 可选（`@WailaPlugin` 自动发现） | 单个插件类 | 中 |
+| JEI | `jei` | 仅编译期声明 | **无实际联动**（全库无 `mezz` 引用） | 低 |
+
+补充：原项目的 Mixin 目标中，注入暮色森林类的有 9 个；没有任何 Mixin 注入 Lootr 或 Curios。
+
+### 10.2 本移植项目的适配状态
+
+| 模组 | 依赖状态 | 适配状态 | 说明 |
+| --- | --- | --- | --- |
+| Twilight Forest 4.8.x | 已声明（必需） | **部分适配** | 实体、物品、方块、战利品掉落已大量接入；Boss 强化、结构、宝箱相关仍未迁移 |
+| Curios 9.6.1+1.21.1 | **本轮新增（必需）** | **已适配（勋章与怀表）** | 改为能力注册 `RegisterCapabilitiesEvent` + `CuriosCapability.ITEM`；槽位数据沿用 `curios/slots`、`curios/entities`、`curios/tags/item` |
+| Lootr | 未引入 | **未适配** | 原实现继承 `LootrChestBlock`/`LootrChestBlockEntity`，需待确认 1.21.1 Lootr API 后再整包重写 |
+| Jade | 未引入 | **未适配** | 仅一个插件类，待 Jade 1.21.1 版本接入 |
+| JEI | 未引入 | **不适用** | 原项目无实际联动，无需适配 |
+
+### 10.3 Curios 适配要点
+
+原项目用 `ICurioItem` 接口实现，1.21.1 改为能力注册：
+
+| 1.20.1 写法 | 1.21.1 写法 |
+| --- | --- |
+| `class MedalItem extends Item implements ICurioItem` | 物品保持普通 `Item`，在 `RegisterCapabilitiesEvent` 里 `registerItem(CuriosCapability.ITEM, ...)` |
+| `getAttributeModifiers(SlotContext, UUID, ItemStack)` 三参数 | `getAttributeModifiers(SlotContext, UUID)` 两参数（已弃用但可用） |
+| `AttributeModifier(UUID, String, double, Operation)` | `AttributeModifier(ResourceLocation, double, Operation)` |
+| `canEquipFromUse` 等实例方法 | 由 `ICurio` 默认方法提供，无需逐个覆盖 |
+
+**待跟进**：Curios 9.x 推荐改用 `getDefaultCurioAttributeModifiers()`，其 `CurioAttributeModifiers.Entry` 构造方式需联网核对后再切换，当前保留可用的弃用方法并已加注释说明。

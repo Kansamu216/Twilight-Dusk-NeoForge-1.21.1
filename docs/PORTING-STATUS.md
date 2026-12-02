@@ -28,7 +28,7 @@
 | 注册表 | 内容 |
 | --- | --- |
 | 方块 | `dried_tower_spirit`、`dusk_frogspawn` |
-| 物品 | 上述两方块物品 + 幻影剑/镐/斧、役法之刃、娜迦弯刀、炎爆权杖、极寒冰镐、高塔摧毁者、骑士箭、幻影骑士箭、16 色灵挽具 + `tower_spirit_spawn_egg` + `phantom_ingot`、`phantom_armor_plate`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` + `dusk_frog_spawn_egg`、`sunset_elf_spawn_egg`、`dusk_tadpole_bucket` |
+| 物品 | 5 枚勋章、时光怀表、上述两方块物品 + 幻影剑/镐/斧、役法之刃、娜迦弯刀、炎爆权杖、极寒冰镐、高塔摧毁者、骑士箭、幻影骑士箭、16 色灵挽具 + `tower_spirit_spawn_egg` + `phantom_ingot`、`phantom_armor_plate`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` + `dusk_frog_spawn_egg`、`sunset_elf_spawn_egg`、`dusk_tadpole_bucket` |
 | 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`、`tower_spirit`、`stronghold_slime`、`loyal_abai`、`goblin_druid`、`knight_arrow`、`phantom_knight_arrow`、`burst_bolt` |
 | 音效 | 21 个音效事件（矛 3、高塔乐魂 5、失水方块 8、幽魂幼体 4 等），配套 67 个音频文件 |
 | 创造模式标签 | `main` |
@@ -79,6 +79,7 @@
 - **实体迁移已全部完成（13 种）**
 - **物品 A 组已迁移**：幻影剑/镐/斧、役法之刃、娜迦弯刀、炎爆权杖（含 1.21.1 `Tier` 体系改造）
 - **物品 B 组已迁移**：极寒冰镐（`TFMobEffects`）、高塔摧毁者（`TFBlocks`）
+- **Curios 已正式接入**（9.6.1+1.21.1），勋章 5 枚与时光怀表迁移完成，`medal` 自定义槽位生效
 
 ## 待迁移模块
 
