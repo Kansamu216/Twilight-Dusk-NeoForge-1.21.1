@@ -1,77 +1,101 @@
-# 重复内容盘点：与原版 1.21.1 的对照
+# 重复内容盘点：以暮色森林原 mod 为基准
 
-本次盘点范围：当前 1.21.1 NeoForge 移植分支已落地的方块、物品、实体、音效资源。
-目的：找出与 Minecraft 1.21.1 原版重叠的内容，剔除重复或收敛到原版实现。
+## 基准声明（重要）
 
-判断依据：以 1.21.1 原版为准。凡是不能直接确认的，标注为「需人工确认」，不做推定。
+- **判断内容是否重复、是否偏离设计：以暮色森林原 mod（Twilight Forest 1.21.1）为准。**
+- **Minecraft 1.21.1 原版只用于判断「某个 API / 数据能否直接复用」，不作为内容重复的基准。**
+- 对照源码：`TeamTwilight/twilightforest` 分支 `1.21.1`，本地提交 `9892452`。
+
+上一版本报告误把 Minecraft 原版当作基准，导致两项错误结论，本版已推翻并回滚，详见「修订记录」。
+
+---
+
+## 对照方法
+
+1. 提取暮色森林 1.21.1 的注册名：物品 254 项、方块 151 项。
+2. 提取 Twilight Dusk 的注册名：物品 36 项、方块 2 项、实体 13 项。
+3. 先做注册名交集，再按「同一来源材料 / 同一功能」做语义对照，并对可疑项读实现源码确认。
+4. 暮色森林不含的实体类型（青蛙、蝌蚪、精灵、水母、湖鱼）直接用源码目录核实。
+
+注册名交集结果：**物品 0 项、方块 0 项**。因此重复只能出现在功能层，必须逐个读实现判断。
 
 ---
 
 ## 一、剔除
 
-| 项 | 原内容 | 剔除理由 | 处理 |
+| 项 | 暮色森林 1.21.1 对应实现 | 剔除理由 | 处理 |
 | --- | --- | --- | --- |
-| 悬空音效注册 ×5 | `tower_spirit_ambient`、`tower_spirit_hurt`、`tower_spirit_death`、`tower_spirit_harness_equip`、`tower_spirit_harness_unequip` | 已注册 `SoundEvent`，但仓库内没有对应 `.ogg` 文件；对应实体（高塔乐魂）尚未迁移，属于「有注册无资源」的悬空引用 | 删除注册项 |
-| 悬空音效条目 ×19 | `sounds.json` 中高塔乐魂、幽魂幼体、`block.dried_ghast.*` 等 19 条 | 同上：只声明了声音映射，没有音频文件 | 从 `sounds.json` 删除，仅保留 3 条有资源的矛音效 |
-
-说明：这里的「重复」不是与原版重名，而是**重复声明了不存在的内容**。
-原版 1.21.1 也没有 `dried_ghast`（该方块是 1.21.2 才加入），
-因此 `block.dried_ghast.*` 这批声音名在本目标版本上既无原版对应、也无本地资源。
+| `maze_gel`（迷宫凝胶） | `TFItems.MAZE_SLIME_BALL`（`maze_slime_ball`，"Maze Slimeball"），由 `entity/monster/MazeSlime.java` 掉落，并参与 `data/CraftingGenerator.java:318` 的合成 | 同一来源材料（迷宫史莱姆）不应存在第二份物品。原项目里 `maze_gel` 仅由「暮光青蛙击杀迷宫史莱姆」额外掉落，且黄昏自身没有任何配方使用它，属于重复注册 | 已删除物品注册、创造页条目、模型、纹理与语言键 |
 
 ---
 
 ## 二、改造
 
-| 项 | 原实现 | 改造后 | 理由 |
+| 项 | 暮色森林 1.21.1 对应实现 | 改造内容 | 理由 |
 | --- | --- | --- | --- |
-| `dusk_frogspawn` 方块 | `registerSimpleBlock` 普通 `Block`，无任何行为 | 继承原版 `FrogspawnBlock` | 1.21.1 原版已有蛙卵方块（`minecraft:frogspawn`，1.19 起）。方块形态、碰撞、随机刻孵化等行为应当直接复用原版，不再自行实现一遍 |
-| `dusk_frogspawn` 模型 | `cube_all` 全方块模型 | 1.5 像素扁平贴片模型 | 原版蛙卵不是全方块。移植时误用了 `cube_all`，与方块语义和原项目设计都不符 |
+| 权杖贴图/模型 | `TFItems.TWILIGHT_SCEPTER`、`LIFEDRAIN_SCEPTER`、`ZOMBIE_SCEPTER`、`FORTIFICATION_SCEPTER` | 不得重新注册这四个物品，只能替换模型与贴图（原项目 `ScepterRetextureEvents`） | 物品本体属于暮色森林，重复注册会与本体冲突 |
+| 权杖战利品替换 | 暮色森林巫妖塔战利品表 | 只做战利品表改写，不新建等价物品 | 同上 |
 
-`FrogspawnBlock` 在 1.21.1 存在已由 CI 编译验证（run 46869856328），不是靠 1.20.1 经验推断。
-
-后续注意：原版蛙卵孵化的是原版蝌蚪。要孵出暮光蝌蚪，需要在「孵化」这一步拦截，
-而不是重写整个方块。该步骤留到青蛙/蝌蚪资源批次处理。
+说明：本次未落地权杖改造（属于物品批次）。此处明确设计边界，避免后续重复注册。
 
 ---
 
 ## 三、保留
 
-| 项 | 类型 | 保留理由 |
-| --- | --- | --- |
-| `phantom_ingot` | 物品 | 幻影骑士金属锭，仅暮色森林体系存在，原版无等价物 |
-| `phantom_armor_plate` | 物品 | 同上，原版无等价物 |
-| `maze_gel` | 物品 | 迷宫凝胶，原版无等价物（原版黏液球功能不同） |
-| `extreme_cold_ice_bones` | 物品 | 极寒冰骨，原版无等价物 |
-| `rusted_iron_sheet` | 物品 | 锈蚀铁皮，原版无等价物 |
-| `aurora_ice_heart` | 物品 | 极光冰心，原版无等价物 |
-| `dried_tower_spirit` | 方块 | 干燥高塔乐魂，原版无等价物（相似的 dried ghast 是 1.21.2 内容，不在本目标版本） |
-| `dusk_frog` / `dusk_tadpole` | 实体 | 原版青蛙/蝌蚪的独立变体，承载自定义成长与繁殖链，非重复 |
-| `small_black_carp` / `glow_cod` | 实体 | 独立鱼种，与原版鳕鱼/鲑鱼不同 |
-| `jellyfish` | 实体 | 独立水生生物，与原版鱿鱼/发光鱿鱼不同 |
-| `sunset_elf` | 实体 | 独立生物，复用原版悦灵行为但非同一实体 |
-| 矛音效 ×3 | 资源 | 原版无对应音效 |
+以下内容在暮色森林 1.21.1 中**没有**对应实现，属于 Twilight Dusk 自有内容，必须保留。
+
+| 项 | 核实依据 |
+| --- | --- |
+| `phantom_ingot` | 配方明确以 `twilightforest:knightmetal_ingot` + `twilightforest:steeleaf_ingot` + 钻石 + 下界合金碎片 + `phantom_armor_plate` 合成，是**建立在暮色森林材料之上的升级合金**，不是重复 |
+| `phantom_armor_plate` | 同上，暮色森林无此物品 |
+| `extreme_cold_ice_bones` | 暮色森林物品表中无 `bone` 相关物品 |
+| `rusted_iron_sheet` | 暮色森林物品表中无 `sheet` 相关物品 |
+| `aurora_ice_heart` | 暮色森林物品表中无 `aurora` 相关物品 |
+| `dried_tower_spirit` | 暮色森林方块/物品表中均无 `tower_spirit` |
+| 高塔乐魂音效（5 个） | 暮色森林 `sounds.json` 无 `tower_spirit` 键，实体目录亦无对应类 |
+| 矛音效（3 个） | 暮色森林物品表中无 `spear` |
+| `fiery_axe` / `fiery_shovel` / `fiery_scythe` | 暮色森林仅有 `fiery_sword`、`fiery_pickaxe`，**缺**斧/锹/镰，本模组是补全而非重复 |
+| `frosty_pick` | 暮色森林冰系物品仅 `ice_sword`、`ice_bow`、`ice_bomb`，无冰镐 |
+| `naga_curved_sword` | 暮色森林仅有 `naga_scale` 与娜迦护甲，无娜迦武器 |
+| `knight_arrow` / `knight_spear` / `knight_hammer` | 暮色森林仅有 `knightmetal_sword/pickaxe/axe/shield/ring` 与护甲，无箭/矛/锤 |
+| `burst_scepter` | 暮色森林 4 种权杖中无「炎爆」权杖 |
+| `time_watch` | 暮色森林 `pocket_watch` 是提供速度/跳跃/挖掘增益的饰品；本模组怀表是加速方块随机刻，**功能不同** |
+| 勋章系列 5 项 | 暮色森林有 `charm_of_keeping` / `charm_of_life` 护符，但无勋章，机制不同 |
+| `dusk_frog` / `dusk_tadpole` / `dusk_frogspawn` / `dusk_tadpole_bucket` | 暮色森林实体目录无 `frog`、`tadpole` 相关类与物品 |
+| `sunset_elf` | 暮色森林无 `elf` 实体 |
+| `jellyfish` | 暮色森林无 `jellyfish` 实体 |
+| `small_black_carp` / `glow_cod` | 暮色森林无 `fish`、`carp` 实体 |
+| `stronghold_slime` | 暮色森林有 `MazeSlime`，但「地牢史莱姆」是独立实体，且暮色森林无对应注册项 |
 
 ---
 
-## 四、需人工确认
+## 四、修订记录（上一版的错误）
+
+| 上一版结论 | 错误原因 | 本版修订 |
+| --- | --- | --- |
+| 剔除高塔乐魂等 5 个音效注册、19 条 `sounds.json` 条目 | 把它们当成「Minecraft 原版已有」，据此判为冗余。实际暮色森林 1.21.1 没有这些音效，它们是 Twilight Dusk 自有内容 | **已回滚**：恢复全部 22 条 `sounds.json`、67 个音频文件、8 个音效注册 |
+| `dusk_frogspawn` 改为继承 Minecraft `FrogspawnBlock` | 依据「MC 原版已有蛙卵方块」判断应变更为复用。但暮色森林没有蛙卵方块，且 Twilight Dusk 的蛙卵要孵化出**暮光蝌蚪**，与原版行为不同 | **已回滚**：恢复 Twilight Dusk 原实现（自定义 `DuskFrogspawnBlock`：1.5 像素高度、水面放置、3600–12000 tick 随机孵化、每批 2–5 只暮光蝌蚪） |
+| 蛙卵模型从 `cube_all` 改为扁平贴片，理由写的是「原版蛙卵不是全方块」 | 理由的基准写错了，但**结论本身正确**：Twilight Dusk 自己的 `models/block/dusk_frogspawn.json` 就是 1.5 像素扁平贴片 | **保留改动，修正理由**：依据 Twilight Dusk 自身资源文件 |
+| `maze_gel` 判为保留 | 当时只对比了 Minecraft 原版，没查暮色森林材质体系 | **改为剔除** |
+
+---
+
+## 五、仍需人工确认
 
 | 项 | 疑点 | 建议 |
 | --- | --- | --- |
-| `dusk_tadpole_bucket`（尚未迁移） | 1.21.1 原版已有 `Items.TADPOLE_BUCKET` 与 `MobBucketItem`。暮光蝌蚪桶属于「同功能、不同生物」，可能只需复用原版桶物品机制 | 迁移到物品批次时，先确认原版桶的行为是否可直接套用，再决定是否新建物品 |
-| 各类刷怪蛋（尚未迁移） | 原版有 `SpawnEggItem`。原项目在 1.20.1 用的是 `ForgeSpawnEggItem`，这是 Forge 专有类 | 迁移时改为原版 `SpawnEggItem`，不要保留 Forge 版本 |
-| `dried_tower_spirit` 模型与纹理（未迁移） | 当前使用 `minecraft:block/stone` 占位，与原项目自定义模型差异很大 | 随方块资源批次补齐，不属于重复内容 |
-| 湖鱼/水母是否应并入原版鱼类标签 | 原版有 `#minecraft:axolotl_hunt_targets`、`#minecraft:is_fish` 等标签 | 需确认是否要让新鱼种加入原版标签，属于数据设计问题 |
-| 权杖类物品 | 原项目只给暮色森林**已有**的权杖换贴图，并不注册新物品 | 这批不属于本模组内容，盘点中不列为重复项；迁移时不要重复注册 |
+| 青蛙击杀迷宫史莱姆的额外掉落 | 剔除 `maze_gel` 后，该奖励尚未落地。应给暮色森林的 `maze_slime_ball` 还是给本模组新物品？ | 倾向直接给 `TFItems.MAZE_SLIME_BALL`，需在暮色森林集成批次确认 |
+| `dusk_tadpole_bucket` | 暮色森林无蝌蚪，但 Minecraft 有 `MobBucketItem` 可直接复用 | 迁移时确认桶物品实现方式 |
+| 刷怪蛋 5 项 | 原项目用 Forge 专有 `ForgeSpawnEggItem` | 迁移时改用原版 `SpawnEggItem`，不保留 Forge 类 |
+| 湖鱼/水母是否并入暮色森林标签 | 暮色森林有自有实体标签体系 | 需确认是否加入 |
+| `dried_tower_spirit` 模型与纹理 | 当前用 `minecraft:block/stone` 占位，与原项目自定义模型差距大 | 随方块资源批次补齐 |
 
 ---
 
-## 五、结论
+## 六、结论
 
-当前已落地内容中，与原版 1.21.1 真正功能重叠的只有 `dusk_frogspawn` 一项，
-已改为继承原版 `FrogspawnBlock`。
-其余「重复」集中在**悬空资源引用**上，已一并清理。
+以暮色森林 1.21.1 为基准，当前已落地内容中真正的重复项只有 `maze_gel` 一项，已剔除。
+上一版基于 Minecraft 原版基准的两项误判（音效剔除、蛙卵改造）已全部回滚。
 
-原项目里那些从 1.12.1 / 1.21.1 暮色森林移植过来的道具（幻影骑士系列、炽铁工具、
-勋章、权杖、骑士矛/箭、战锤、高塔毁灭者等），在 1.21.1 原版中**没有等价物**，
-它们的重复对象是暮色森林本体，而不是原版。迁移时需要判断的是
-「要不要依赖暮色森林已有物品」，而不是「是否与原版重复」。
+其余「看似重复」的内容，多数是**建立在暮色森林材料之上的升级内容**（如 `phantom_ingot`）
+或**暮色森林未提供的补全内容**（如炽铁斧/锹/镰、冰镐、娜迦武器），应当保留。

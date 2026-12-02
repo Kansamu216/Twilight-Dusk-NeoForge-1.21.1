@@ -36,7 +36,7 @@
 - 基础音效注册与 6 个矛音效资源
 - 创造模式标签页
 - 基础资源：物品模型、方块状态、方块模型、物品纹理
-- 重复内容整理：`dusk_frogspawn` 改为继承原版 `FrogspawnBlock`；剔除无音频资源的悬空音效
+- 重复内容整理：剔除与暮色森林 `maze_slime_ball` 重复的 `maze_gel`；蛙卵保持 Twilight Dusk 自有孵化逻辑
 - 实体注册：`dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`
 - 实体属性注册与生成放置注册（NeoForge 1.21.1 事件）
 - 暮光蝌蚪：自定义成长逻辑 + Brain/AI
@@ -55,7 +55,7 @@
 - 全部 Mixin 迁移
 
 详细状态见 [docs/PORTING-STATUS.md](docs/PORTING-STATUS.md)，
-与原版 1.21.1 的重复内容对照见 [docs/CONTENT-AUDIT.md](docs/CONTENT-AUDIT.md)。
+与暮色森林 1.21.1 的重复内容对照见 [docs/CONTENT-AUDIT.md](docs/CONTENT-AUDIT.md)。
 
 ## 构建
 

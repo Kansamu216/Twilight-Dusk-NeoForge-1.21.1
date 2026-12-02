@@ -28,9 +28,9 @@
 | 注册表 | 内容 |
 | --- | --- |
 | 方块 | `dried_tower_spirit`、`dusk_frogspawn` |
-| 物品 | 上述两方块物品 + `phantom_ingot`、`phantom_armor_plate`、`maze_gel`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` |
+| 物品 | 上述两方块物品 + `phantom_ingot`、`phantom_armor_plate`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` |
 | 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf` |
-| 音效 | 3 个矛音效事件（`spear_use`、`spear_attack`、`spear_hit`） |
+| 音效 | 8 个音效事件（矛 3 个、高塔乐魂 5 个），配套 67 个音频文件 |
 | 创造模式标签 | `main` |
 | 配置 | `twilight_lootr_enabled`、`fix_weather_command`、`phantom_knight_tools`、`scepter_retexture` |
 
@@ -48,18 +48,19 @@
 ### 资源
 
 - 6 个基础材料物品模型与纹理
-- `dusk_frogspawn` 方块状态、扁平贴片模型、纹理（改为继承原版 `FrogspawnBlock`）
+- `dusk_frogspawn` 方块状态、1.5 像素扁平贴片模型、纹理（自定义孵化逻辑，孵化暮光蝌蚪）
 - `dried_tower_spirit` 方块状态与临时模型（沿用原版石头模型，待专用模型）
-- 6 个矛音效文件与 `sounds.json`（仅保留有音频资源的 3 条）
+- 67 个音频文件与完整 `sounds.json`（22 条，与音频文件一一对应，无悬空引用）
 
 ### 重复内容整理
 
 见 [CONTENT-AUDIT.md](CONTENT-AUDIT.md)。摘要：
 
-- 剔除：5 个无音频资源的音效注册、19 条悬空 `sounds.json` 条目
-- 改造：`dusk_frogspawn` 收敛到原版 `FrogspawnBlock`；模型从 `cube_all` 改为 1.5 像素扁平贴片
-- 保留：6 种材料、`dried_tower_spirit`、6 种实体（原版均无等价物）
-- 争议项：蝌蚪桶、刷怪蛋、鱼类原版标签、`dried_tower_spirit` 模型，均已记录待人工确认
+- 基准：暮色森林 1.21.1（Minecraft 1.21.1 仅用于判断 API 复用）
+- 剔除：`maze_gel`（暮色森林已有 `maze_slime_ball` 承担同一材料职责）
+- 保留：`phantom_ingot` 系列（以暮色森林材料合成的升级合金）、炽铁斧/锹/镰、冰镐、娜迦武器、勋章、全部实体、高塔乐魂与矛音效
+- 已回滚：上一版按 Minecraft 原版基准误删的音效与蛙卵改造
+- 争议项：迷宫史莱姆额外掉落归属、蝌蚪桶、刷怪蛋、鱼类标签、`dried_tower_spirit` 模型
 
 ## 待迁移模块
 
