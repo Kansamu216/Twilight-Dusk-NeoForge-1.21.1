@@ -62,16 +62,10 @@ public class DuskTadpole extends Tadpole {
     }
 
     /**
-     * 抑制原版「年龄到点转换为原版青蛙」的路径。
-     *
-     * <p>本实体的成长统一由 {@link #growthAge} 驱动，转换目标是暮光青蛙。
-     * 若同时走原版路径，会在同一时刻产出原版青蛙与暮光青蛙两只实体。</p>
+     * 原版 {@code Tadpole} 在 1.21.1 不是 {@link net.minecraft.world.entity.AgeableMob}，
+     * 没有 {@code setAge}/{@code ageBoundaryReached} 可用，因此成长完全由本类的
+     * {@link #growthAge} 计数器驱动，并直接转换为暮光青蛙。
      */
-    @Override
-    protected void ageBoundaryReached() {
-        // 由 growthAge 统一驱动成长，避免双份生成。
-    }
-
     private void growIntoFrog() {
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
