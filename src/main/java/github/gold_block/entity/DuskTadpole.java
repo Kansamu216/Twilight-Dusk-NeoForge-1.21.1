@@ -26,6 +26,10 @@ import net.minecraft.world.level.LevelAccessor;
  * 生成判定，以及不依赖 Twilight Forest 内部 API 的 Brain 行为。</p>
  */
 public class DuskTadpole extends Tadpole {
+    /** 碰撞箱宽度，供蛙卵孵化时计算随机落点。 */
+    public static final float HITBOX_WIDTH = 0.4F;
+    public static final float HITBOX_HEIGHT = 0.3F;
+
     private static final int TICKS_TO_GROW = 24000;
 
     private static final ImmutableList<SensorType<? extends Sensor<? super DuskTadpole>>> SENSOR_TYPES =
