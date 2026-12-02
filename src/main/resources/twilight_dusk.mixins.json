@@ -5,6 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "twilight_dusk.refmap.json",
   "mixins": [
+    "KnightArrowArmorMixin",
+    "KnightArrowEnchantmentMixin",
+    "KnightArrowPlayerArmorMixin",
     "PhantomArrowGravityMixin"
   ],
   "injectors": {
