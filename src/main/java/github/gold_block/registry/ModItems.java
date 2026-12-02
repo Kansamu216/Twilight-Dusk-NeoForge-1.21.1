@@ -13,6 +13,7 @@ import github.gold_block.item.FieryAxeItem;
 import github.gold_block.item.FieryShovelItem;
 import github.gold_block.item.FrostyPickItem;
 import github.gold_block.item.KnightArrowItem;
+import github.gold_block.item.KnightHammerItem;
 import github.gold_block.item.MagicSwordItem;
 import github.gold_block.item.NagaCurvedSwordItem;
 import github.gold_block.item.PhantomAxeItem;
@@ -92,6 +93,9 @@ public final class ModItems {
     public static final DeferredItem<Item> FIERY_SHOVEL = ITEMS.register("fiery_shovel",
             () -> new FieryShovelItem(ModTiers.FIERY, 2.5F, -3.0F,
                     new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON)));
+
+    public static final DeferredItem<Item> KNIGHT_HAMMER = ITEMS.register("knight_hammer",
+            () -> new KnightHammerItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<Item> FROSTY_PICK = ITEMS.register("frosty_pick",
             () -> new FrostyPickItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
