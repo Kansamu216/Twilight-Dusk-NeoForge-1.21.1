@@ -36,10 +36,11 @@
 
 ### 实体
 
-- `DuskFrog`：继承原版 `Frog`，仅注册与属性，行为尚未迁移
+- `DuskFrog`：继承原版 `Frog`，已注册属性与自有生成判定，Brain 行为尚未迁移
 - `DuskTadpole`：继承原版 `Tadpole`，已实现自定义成长计时（24000 tick）并转换为 `DuskFrog`
 - 属性注册：`EntityAttributeCreationEvent`
-- 生成放置：`RegisterSpawnPlacementsEvent`，当前使用通用 `Mob::checkMobSpawnRules`
+- 生成放置：`RegisterSpawnPlacementsEvent`
+- 生成判定：青蛙要求脚下方块属于 `#minecraft:frogs_spawnable_on` 且光照 > 4；蝌蚪要求所在位置为水
 
 ### 资源
 
@@ -71,7 +72,7 @@
 | --- | --- |
 | `finalizeSpawn` | 1.21.1 为 4 参数，已移除 1.20.1 的 `CompoundTag` 参数 |
 | Tadpole 包路径 | 1.21.1 为 `net.minecraft.world.entity.animal.frog.Tadpole` |
-| `Frog.checkFrogSpawnRules` | 与子类同擦除签名冲突，暂用 `Mob::checkMobSpawnRules` 过渡 |
+| `Frog.checkFrogSpawnRules` | 与子类同擦除签名冲突，改用自有判定 `checkDuskFrogSpawnRules` |
 | Curios | 1.21.1 使用 Curios 9.x，接口与 5.x 不同 |
 | Forge 事件 | 全部改为 `net.neoforged.neoforge.event.*` |
 | 数据组件 | 1.21.1 使用 `DataComponentType` 替代部分 NBT |
