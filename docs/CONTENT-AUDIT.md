@@ -87,7 +87,7 @@
 | 刷怪蛋 | **已落地** | 改用 Minecraft 原版 `SpawnEggItem`（1.21.1 验证通过），`dusk_frog_spawn_egg`、`sunset_elf_spawn_egg` 已注册；其余 3 个随对应实体迁移加入 |
 | `dusk_tadpole_bucket` | **已落地** | 使用原版 `MobBucketItem` + `Fluids.WATER` + `SoundEvents.BUCKET_EMPTY_FISH`；暮光蝌蚪实现 `getBucketItemStack()` 与 `getPickupSound()` |
 | `dried_tower_spirit` 模型与纹理 | **已落地** | 补齐 28 张纹理、4 阶段 x 4 朝向 blockstate、方块模型与物品模型；方块已改为专用类，支持四阶段与含水状态 |
-| 青蛙击杀迷宫史莱姆的额外掉落 | 待定 | 代码需引用暮色森林 `MazeSlime` 与 `maze_slime_ball`，随暮色森林集成批次处理 |
+| 青蛙击杀迷宫史莱姆的额外掉落 | **已落地** | `event/ModCombatEvents` 直接掉落 `twilightforest:maze_slime_ball`（1–2 个），不再注册等价物品 |
 | 湖鱼/水母是否并入暮色森林标签 | 待定 | 属数据设计取舍，需要明确目标标签集合，保留为争议项 |
 | `dried_tower_spirit` 第 4 阶段 | 待定 | 原设计第 4 次喂食生成高塔乐魂幼体，该实体尚未迁移；当前实现停在第 3 阶段并保持材料不消耗，避免无产物消耗 |
 
@@ -100,3 +100,38 @@
 
 其余「看似重复」的内容，多数是**建立在暮色森林材料之上的升级内容**（如 `phantom_ingot`）
 或**暮色森林未提供的补全内容**（如炽铁斧/锹/镰、冰镐、娜迦武器），应当保留。
+
+---
+
+## 七、提前移植自 1.21.x 的内容（本次新增排查）
+
+原项目面向 1.20.1，但已经**提前把暮色森林 1.21.x 的部分内容回移植进了 1.20.1**。
+这些内容在 1.21.1 目标上属于重复实现，应当剔除，直接使用暮色森林 1.21.1 的现有实现。
+
+排查依据：原项目提交历史 + 暮色森林 1.21.1 源码。
+
+| 提前移植的内容 | 原项目提交 | 暮色森林 1.21.1 对应实现 | 结论 |
+| --- | --- | --- | --- |
+| 药水瓶（易碎/大型）自研实现：`FlaskState`、`FlaskBehavior`、`FlaskTooltip`、`FlaskTooltipComponent`、`BrittleFlaskItemMixin`、`GreaterFlaskItemMixin` | `be2dcdb` | `components/item/PotionFlaskComponent.java`，字段为 `potion / doses / breakage / breakable`，与原项目 `FlaskState` 字段一一对应；组件注册见 `init/TFDataComponents.java` 的 `POTION_FLASK_CONTENTS` | **剔除**：1.21.1 暮色森林药水瓶已原生具备 3 剂容量、破损占容量、空瓶可堆叠、数据组件持久化 |
+| 巫妖塔药水池补药水瓶（`TowerFlaskLootEvents`） | `a44b1c8` | `data/twilightforest/loot_table/chests/tower_room.json` 已含 `brittle_potion_flask` | **剔除**：本体战利品表已提供，无需注入 |
+| `data/twilightforest/tags/items/wip.json` 补丁（把骨灰盒与药水瓶移出 wip） | `b5eabac`、`3536b68` | 1.21.1 的 `tags/item/wip.json` 只含方尖碑玻璃、魔王刷怪笼等 10 项，**已不含** `keepsake_casket` 与两种药水瓶 | **剔除**：补丁在 1.21.1 已无作用 |
+| 骨灰盒 1.21.1 行为重写：`CasketEvents`、`CasketFinalForm`、`KeepsakeCasketBlockMixin`、`KeepsakeCasketBlockEntityMixin` | `b5eabac`、`717738d` | 1.21.1 `block/entity/KeepsakeCasketBlockEntity.java` 与 `init/TFDataComponents.java` 的 `CASKET_DAMAGE` 组件自带裂痕与最终形态逻辑 | **剔除**：本体已实现，重写会与本体状态冲突 |
+| 幻影骑士武器显示（`PhantomKnightRenderEvents`） | `3425a9d` | 1.21.1 `client/renderer/entity/KnightPhantomRenderer.java` 继承 `HumanoidMobRenderer`，默认渲染手持物 | **剔除**：本体渲染器已渲染手持武器 |
+| 炽铁工具对暮色森林本体炽铁剑/镐接入点燃（`ToolEvents` 中的本体分支） | `be2dcdb` | 1.21.1 暮色森林炽铁工具自带点燃行为 | **剔除**：仅保留本模组自有炽铁工具的点燃逻辑 |
+
+上述内容目前**尚未进入 1.21.1 移植分支**，因此本轮不需要删除代码，只需明确不再移植。
+若后续批次误加入这些实现，应视为重复并回退。
+
+### 已据此落地的调整
+
+| 项 | 处理 |
+| --- | --- |
+| 「迷宫凝胶」与迷宫史莱姆掉落 | 已剔除本模组 `maze_gel`，改为在 `event/ModCombatEvents` 中直接掉落暮色森林 `maze_slime_ball`（1–2 个），不再注册等价物品 |
+
+### 提前移植内容中仍然保留的部分
+
+以下内容虽来自 1.21.x 思路，但属于**本模组自有内容**，暮色森林 1.21.1 没有对应实现，保留：
+
+- 长矛系统的动画与突刺逻辑（暮色森林无长矛物品）
+- 炎爆权杖、极寒冰镐、娜迦弯刀、高塔摧毁者、时光怀表等武器与饰品
+- 暮光青蛙、暮光蝌蚪、夕灵、地牢史莱姆、高塔乐魂等实体

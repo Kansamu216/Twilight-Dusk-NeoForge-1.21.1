@@ -45,7 +45,8 @@ jobs:
 
       - name: 检查禁用依赖残留
         run: |
-          if grep -RInE '^import (net\.minecraftforge|noobanidus|top\.theillusivec4)' src/main/java; then
+          # Forge 与旧兼容层 import 必须为零；twilightforest.* 自 1.21.1 起为合法依赖。
+          if grep -RInE '^import (net\.minecraftforge|noobanidus|top\.theillusivec4|org\.spongepowered)' src/main/java; then
             echo '::error::检测到 Forge 或兼容层旧 import'
             exit 1
           fi
