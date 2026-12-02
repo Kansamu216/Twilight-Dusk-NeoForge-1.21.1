@@ -28,8 +28,8 @@
 | 注册表 | 内容 |
 | --- | --- |
 | 方块 | `dried_tower_spirit`、`dusk_frogspawn` |
-| 物品 | 上述两方块物品 + `phantom_ingot`、`phantom_armor_plate`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` + `dusk_frog_spawn_egg`、`sunset_elf_spawn_egg`、`dusk_tadpole_bucket` |
-| 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf` |
+| 物品 | 上述两方块物品 + 16 色灵挽具 + `tower_spirit_spawn_egg` + `phantom_ingot`、`phantom_armor_plate`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` + `dusk_frog_spawn_egg`、`sunset_elf_spawn_egg`、`dusk_tadpole_bucket` |
+| 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`、`tower_spirit` |
 | 音效 | 21 个音效事件（矛 3、高塔乐魂 5、失水方块 8、幽魂幼体 4 等），配套 67 个音频文件 |
 | 创造模式标签 | `main` |
 | 配置 | `twilight_lootr_enabled`、`fix_weather_command`、`phantom_knight_tools`、`scepter_retexture` |
@@ -68,7 +68,9 @@
   - `#minecraft:aquatic`：黑鲤、荧光鳕、水母
   - `#minecraft:axolotl_hunt_targets`：黑鲤、荧光鳕
   - `#twilight_dusk:lake_aquatics`：三者，本模组自有分组
-- 失水方块第 4 阶段已按原设计实现：孵化高塔乐魂幼体（按注册名运行时查找，实体迁移后自动生效）
+- 失水方块第 4 阶段已按原设计实现，高塔乐魂实体已迁移，孵化闭环接通
+- 高塔乐魂：飞行 AI、四座挽具骑乘、幼体成长、雪球诱引、自愈
+- 灵挽具：16 色物品 + 染色配方 `spirit_harness_dye` + 发射器装备行为
 
 ## 待迁移模块
 

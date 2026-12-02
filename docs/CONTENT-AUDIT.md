@@ -162,6 +162,18 @@
 | B-11 | 硬编码中文文本与已废弃序列化 API | `event/SnowQueenEvents.java:31-37` | 猪排 lore 直接写死 `"冰冰冰"`，并使用 1.20.1 的 `Component.Serializer.toJson` | 1.21.1 已移除该序列化方法，迁移必须改写；非中文玩家看到中文梗 | 立即修复（迁移时）：改用 `DataComponents.LORE` + 语言键 |
 | B-12 | 挽具/护符依赖暮色森林内部类 | `mixin/CharmEventsMixin.java`、`event/CasketEvents.java`、`util/CurioUtil.java` | 直接混入 TF 的 `CharmEvents` 并把护符清单写进玩家 NBT | 上游改动即失效；1.21.1 本体已自带骨灰盒行为 | 仅记录：1.21.1 上整体丢弃 |
 
+### 已提交给上游的 issue
+
+| 编号 | 上游 issue |
+| --- | --- |
+| B-01 | [#3](https://github.com/goldblock01/Twilight-Dusk/issues/3) |
+| B-02 | [#4](https://github.com/goldblock01/Twilight-Dusk/issues/4) |
+| B-03 | [#5](https://github.com/goldblock01/Twilight-Dusk/issues/5) |
+| B-04 | [#6](https://github.com/goldblock01/Twilight-Dusk/issues/6) |
+
+B-05 至 B-12 暂未提 issue：B-05/B-10/B-12 属设计取舍，B-06/B-08 需要复现数据，
+B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
+
 ### 与本轮移植的关系
 
 - B-11 已在移植计划中登记为「迁移时必须改写」，不单独提前修。
