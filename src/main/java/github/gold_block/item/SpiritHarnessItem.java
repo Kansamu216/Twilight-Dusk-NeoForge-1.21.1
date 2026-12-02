@@ -2,7 +2,7 @@ package github.gold_block.item;
 
 import github.gold_block.entity.TowerSpirit;
 import github.gold_block.registry.ModSounds;
-import net.minecraft.core.BlockSource;
+import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.DyeColor;

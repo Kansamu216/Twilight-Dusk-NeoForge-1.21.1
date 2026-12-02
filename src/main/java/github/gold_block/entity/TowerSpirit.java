@@ -156,18 +156,8 @@ public class TowerSpirit extends Animal {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return isBaby() || super.canBreatheUnderwater();
-    }
-
-    @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(Pose pose) {
         return EntityDimensions.scalable(isBaby() ? 0.95F : 4.0F, isBaby() ? 0.95F : 4.0F);
-    }
-
-    @Override
-    protected float getEyeHeight(Pose pose, EntityDimensions dimensions) {
-        return dimensions.height() * 0.65F;
     }
 
     @Override
