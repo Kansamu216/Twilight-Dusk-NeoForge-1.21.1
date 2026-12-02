@@ -68,9 +68,11 @@
   "item.twilight_dusk.time_watch": "Time Watch",
   "item.twilight_dusk.fiery_axe": "Fiery Axe",
   "item.twilight_dusk.fiery_shovel": "Fiery Shovel",
+  "item.twilight_dusk.fiery_scythe": "Fiery Scythe",
   "effect.twilight_dusk.dizziness": "Dizziness",
   "item.twilight_dusk.knight_hammer": "Knight Hammer",
   "tooltip.twilight_dusk.knight_hammer.desc": "§5- Critical hits deal §62§5 physical damage and stun for §62§5 seconds in a cylinder §65§5 blocks across and §61§5 block tall\n§5- Beyond §63§5 blocks fallen, each extra block adds §61§5 attack damage (up to §66§5) and §60.5§5 area damage (up to §63§5)\n§5- Cannot receive Sweeping Edge",
   "item.twilight_dusk.knight_spear": "Knight Spear",
-  "item.twilight_dusk.phantom_knight_spear": "Phantom Knight Spear"
+  "item.twilight_dusk.phantom_knight_spear": "Phantom Knight Spear",
+  "tooltip.twilight_dusk.fiery_scythe.desc": "§5- Ignites the target for §615§5 seconds on hit\n§5- Auto-smelts mined drops\n§5- Wider sweep range and longer entity reach\n§5- Raises sweep damage to §690%"
 }

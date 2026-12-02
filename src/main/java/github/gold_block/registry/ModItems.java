@@ -10,6 +10,7 @@ import github.gold_block.item.medal.KnightMedalItem;
 import github.gold_block.item.medal.MedalItem;
 import github.gold_block.item.medal.TwilightMedalItem;
 import github.gold_block.item.FieryAxeItem;
+import github.gold_block.item.FieryScytheItem;
 import github.gold_block.item.FieryShovelItem;
 import github.gold_block.item.FrostyPickItem;
 import github.gold_block.item.KnightArrowItem;
@@ -94,6 +95,9 @@ public final class ModItems {
                     new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> FIERY_SHOVEL = ITEMS.register("fiery_shovel",
             () -> new FieryShovelItem(ModTiers.FIERY, 2.5F, -3.0F,
+                    new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> FIERY_SCYTHE = ITEMS.register("fiery_scythe",
+            () -> new FieryScytheItem(ModTiers.FIERY, 5, -2.8F,
                     new Item.Properties().fireResistant().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<Item> KNIGHT_HAMMER = ITEMS.register("knight_hammer",
