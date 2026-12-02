@@ -30,7 +30,7 @@
 | 方块 | `dried_tower_spirit`、`dusk_frogspawn` |
 | 物品 | 上述两方块物品 + `phantom_ingot`、`phantom_armor_plate`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` + `dusk_frog_spawn_egg`、`sunset_elf_spawn_egg`、`dusk_tadpole_bucket` |
 | 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf` |
-| 音效 | 16 个音效事件（矛 3、高塔乐魂 5、失水方块 8），配套 67 个音频文件 |
+| 音效 | 21 个音效事件（矛 3、高塔乐魂 5、失水方块 8、幽魂幼体 4 等），配套 67 个音频文件 |
 | 创造模式标签 | `main` |
 | 配置 | `twilight_lootr_enabled`、`fix_weather_command`、`phantom_knight_tools`、`scepter_retexture` |
 
@@ -65,7 +65,7 @@
 - 已落地：暮光青蛙击杀迷宫史莱姆掉落 `twilightforest:maze_slime_ball`（运行时按注册名查找，兼容不同 TF 构建）
 - 按原项目设计补齐 4 个生物群系生成修饰器：青蛙（swamp/lake）、夕灵（enchanted_forest）、暮光深湖水生生物（lake）
 - 原项目未给湖鱼/水母添加标签，本次同样不加
-- 剩余待办：失水方块第 4 阶段（需先迁移高塔乐魂实体）
+- 失水方块第 4 阶段已按原设计实现：孵化高塔乐魂幼体（按注册名运行时查找，实体迁移后自动生效）
 
 ## 待迁移模块
 

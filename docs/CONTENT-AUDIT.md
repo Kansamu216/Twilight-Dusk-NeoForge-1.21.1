@@ -89,7 +89,7 @@
 | `dried_tower_spirit` 模型与纹理 | **已落地** | 补齐 28 张纹理、4 阶段 x 4 朝向 blockstate、方块模型与物品模型；方块已改为专用类，支持四阶段与含水状态 |
 | 青蛙击杀迷宫史莱姆的额外掉落 | **已落地** | `event/ModCombatEvents` 直接掉落 `twilightforest:maze_slime_ball`（1–2 个），不再注册等价物品 |
 | 湖鱼/水母是否并入暮色森林标签 | **按原项目设计：不加标签** | 原项目未为湖鱼/水母添加任何标签，只在 `forge/biome_modifier/twilight_lake_aquatics.json` 里给 `twilightforest:lake` 增加生成。已在 1.21.1 上以 `neoforge:add_spawns` 等价落地 |
-| `dried_tower_spirit` 第 4 阶段 | **按原项目设计：生成高塔乐魂幼体** | 原设计第 4 次喂食创建 `TOWER_SPIRIT` 幼体，播放 `GHASTLING_SPAWN` 音效，并把方块替换为水或空气。当前高塔乐魂实体尚未迁移，因此 `advance()` 暂返回 `false` 且不消耗材料；实体迁移后按原设计接入 |
+| `dried_tower_spirit` 第 4 阶段 | **按原项目设计已实现** | 第 4 次喂食创建高塔乐魂幼体（`setBaby(true)`）、播放 `GHASTLING_SPAWN`、把方块替换为水或空气。实体按注册名 `twilight_dusk:tower_spirit` 运行时查找，高塔乐魂实体迁移完成后自动生效；未注册时返回 `false`，不消耗材料 |
 
 ---
 

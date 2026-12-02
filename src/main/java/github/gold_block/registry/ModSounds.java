@@ -34,6 +34,11 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_STEP = register("block.dried_ghast.step");
     public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_TRANSITION = register("block.dried_ghast.transition");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> GHASTLING_SPAWN = register("tower_ghastling_spawn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GHASTLING_AMBIENT = register("tower_ghastling_ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GHASTLING_HURT = register("tower_ghastling_hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GHASTLING_DEATH = register("tower_ghastling_death");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(TwilightDusk.id(name)));
     }

@@ -69,8 +69,11 @@ public class DriedTowerSpiritBlock extends HorizontalDirectionalBlock implements
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final VoxelShape SHAPE = Block.box(3, 0, 3, 13, 10, 13);
-    /** 最高阶段。第 4 次喂食需要生成高塔乐魂幼体，待该实体迁移后接入。 */
+    /** 方块阶段上限；达到上限后再喂食会生成高塔乐魂幼体。 */
     public static final int MAX_STAGE = 3;
+    /** 高塔乐魂实体注册名。按注册名查找，实体迁移完成后本逻辑自动生效。 */
+    private static final net.minecraft.resources.ResourceLocation TOWER_SPIRIT_ID =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("twilight_dusk", "tower_spirit");
 
     public static final MapCodec<DriedTowerSpiritBlock> CODEC = simpleCodec(DriedTowerSpiritBlock::new);
 
@@ -151,15 +154,37 @@ public class DriedTowerSpiritBlock extends HorizontalDirectionalBlock implements
     }
 
     /**
-     * 推进一个阶段。
+     * 推进一个阶段，或在满阶段时孵化高塔乐魂幼体。
      *
-     * <p>阶段 0→3 直接推进。原项目在达到阶段 3 后再次喂食会生成高塔乐魂幼体；
-     * 该实体尚未迁移，此处返回 {@code false}，保持方块与材料不变，避免出现无产物的消耗。</p>
+     * <p>行为对齐 Twilight Dusk 原项目：阶段 0→3 逐级推进；达到阶段 3 后再次喂食时，
+     * 创建高塔乐魂幼体、播放幽魂幼体生成音效，并把方块替换为水（含水状态）或空气。</p>
+     *
+     * <p>实体按注册名运行时查找：高塔乐魂实体迁移完成后本方法自动生效，
+     * 未注册时返回 {@code false}，不消耗材料也不破坏方块。</p>
      */
     public static boolean advance(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state) {
         if (state.getValue(STAGE) < MAX_STAGE) {
             return level.setBlock(pos, state.setValue(STAGE, state.getValue(STAGE) + 1), 3);
         }
-        return false;
+        net.minecraft.world.entity.EntityType<?> type =
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(TOWER_SPIRIT_ID);
+        if (type == null) {
+            return false;
+        }
+        net.minecraft.world.entity.Entity spirit = type.create(level);
+        if (!(spirit instanceof net.minecraft.world.entity.Mob mob)) {
+            return false;
+        }
+        mob.moveTo(pos.getX() + 0.5, pos.getY() + 0.625, pos.getZ() + 0.5,
+                state.getValue(FACING).toYRot(), 0);
+        mob.setBaby(true);
+        if (!level.noCollision(mob) || !level.addFreshEntity(mob)) {
+            return false;
+        }
+        mob.playSound(ModSounds.GHASTLING_SPAWN.get(), 1, 1);
+        level.setBlock(pos, state.getValue(WATERLOGGED)
+                ? net.minecraft.world.level.block.Blocks.WATER.defaultBlockState()
+                : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        return true;
     }
 }
