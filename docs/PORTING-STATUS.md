@@ -64,7 +64,10 @@
 - 提前移植排查：药水瓶、骨灰盒行为、幻影骑士武器显示、炽铁本体点燃、wip 标签补丁均判定为重复，不再移植（详见 CONTENT-AUDIT 第七节）
 - 已落地：暮光青蛙击杀迷宫史莱姆掉落 `twilightforest:maze_slime_ball`（运行时按注册名查找，兼容不同 TF 构建）
 - 按原项目设计补齐 4 个生物群系生成修饰器：青蛙（swamp/lake）、夕灵（enchanted_forest）、暮光深湖水生生物（lake）
-- 原项目未给湖鱼/水母添加标签，本次同样不加
+- 湖鱼与水母已加入实体标签（按需求变更，不再是「不加标签」）：
+  - `#minecraft:aquatic`：黑鲤、荧光鳕、水母
+  - `#minecraft:axolotl_hunt_targets`：黑鲤、荧光鳕
+  - `#twilight_dusk:lake_aquatics`：三者，本模组自有分组
 - 失水方块第 4 阶段已按原设计实现：孵化高塔乐魂幼体（按注册名运行时查找，实体迁移后自动生效）
 
 ## 待迁移模块
