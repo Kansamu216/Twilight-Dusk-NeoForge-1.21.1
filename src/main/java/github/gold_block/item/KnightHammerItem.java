@@ -1,5 +1,6 @@
 package github.gold_block.item;
 
+import github.gold_block.event.KnightHammerEvents;
 import github.gold_block.util.Tooltips;
 import github.gold_block.util.ModTiers;
 import java.util.List;
@@ -24,7 +25,9 @@ public class KnightHammerItem extends SwordItem implements PhantomEnchantRestric
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        // 战锤范围攻击在攻击事件批次中处理，保留原版命中与耐久流程。
+        if (!attacker.level().isClientSide() && attacker instanceof Player player) {
+            KnightHammerEvents.finishAttack(player, target);
+        }
         return super.hurtEnemy(stack, target, attacker);
     }
 
