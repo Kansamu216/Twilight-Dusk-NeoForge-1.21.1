@@ -468,3 +468,30 @@ NeoForge 1.21.1 已移除。因为 Mixin 全部 `require = 0`，它**静默失�
 
 注意：Mixin 目标描述符是字符串，写错**不会导致编译失败**，只会在运行时静默跳过。
 这类缺陷只能靠运行期验证发现，CI 无法拦截。
+
+
+---
+
+## 十四、长矛网络层（已补回）
+
+原项目用 `ModNetwork.SpearJabPacket` 上报突刺，本项目此前缺失，导致四类退化。本轮已补齐：
+
+| 文件 | 内容 |
+| --- | --- |
+| `network/TDNetwork.java` | `SpearJabPayload`（`StreamCodec.unit` 无状态载荷）+ `RegisterPayloadHandlersEvent` 注册 + 服务端处理 |
+| `mixin/MinecraftSpearAttackMixin.java`（client） | `startAttack` HEAD 取消原版攻击 → 发载荷 → 本地音效与挥手；`continueAttack` 抑制挖掘 |
+| `TwilightDusk.java` | `modEventBus.addListener(TDNetwork::register)` |
+| `twilight_dusk.mixins.json` | client 数组登记 |
+
+补回的行为：空挥也能出手、一次突刺沿视线扫多个目标、4.0–4.5 格目标可达、长矛不再能挖方块、攻击者能听到出刺音效。
+
+### 14.1 两个必须处理的点
+
+**重复结算**：客户端在 `startAttack` 的 HEAD 整体 `ci.cancel()`，原版攻击包不会被发送，因此服务端只会走突刺载荷这一条路径。
+`SpearAttackMixin`（服务端拦截 `Player.attack`）保留作为兜底，但正常情况下不会被执行。
+
+**通道版本取舍**：使用 `versioned(PROTOCOL_VERSION)` 且**不**调用 `optional()`。
+理由：本模组在 `neoforge.mods.toml` 中声明为两端必需依赖，「只有一端装模组」不是合法场景。
+版本化且非可选时，两端协议不一致会在握手阶段直接拒绝连接并给出明确原因，
+而不是让长矛攻击静默失效。若将来需要「服务端可不装」的用法，再改为 `optional()` 并在发送侧加能力判断。
+协议版本号变化时（载荷格式改变）必须同步提升 `PROTOCOL_VERSION`。
