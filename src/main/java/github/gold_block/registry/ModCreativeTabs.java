@@ -35,6 +35,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BLAZING_MEDAL.get());
                         output.accept(ModItems.KNIGHT_MEDAL.get());
                         output.accept(ModItems.TIME_WATCH.get());
+                        output.accept(ModItems.FIERY_AXE.get());
+                        output.accept(ModItems.FIERY_SHOVEL.get());
                         output.accept(ModItems.FROSTY_PICK.get());
                         output.accept(ModItems.TOWER_DESTROYER.get());
                         output.accept(ModItems.MAGIC_SWORD.get());

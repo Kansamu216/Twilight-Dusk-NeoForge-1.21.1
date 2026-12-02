@@ -11,6 +11,7 @@ import github.gold_block.registry.ModBlocks;
 import github.gold_block.registry.ModItems;
 import github.gold_block.registry.ModSounds;
 import github.gold_block.registry.ModCreativeTabs;
+import github.gold_block.registry.ModEffects;
 import github.gold_block.registry.ModEntities;
 import github.gold_block.registry.ModSpiritRecipes;
 import github.gold_block.compat.CuriosCompat;
@@ -30,6 +31,7 @@ public final class TwilightDusk {
         ModItems.ITEMS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
+        ModEffects.MOB_EFFECTS.register(modEventBus);
         ModSpiritRecipes.SERIALIZERS.register(modEventBus);
         modEventBus.addListener(CuriosCompat::registerCapabilities);
         ModEntities.ENTITY_TYPES.register(modEventBus);
