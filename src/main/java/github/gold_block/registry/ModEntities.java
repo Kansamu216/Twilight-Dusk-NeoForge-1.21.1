@@ -4,6 +4,7 @@ import github.gold_block.TwilightDusk;
 import github.gold_block.entity.DuskFrog;
 import github.gold_block.entity.DuskTadpole;
 import github.gold_block.entity.LakeFish;
+import github.gold_block.entity.SunsetElf;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -26,6 +27,13 @@ public final class ModEntities {
             "glow_cod", LakeFish.GlowCod::new, MobCategory.WATER_AMBIENT, 0.42F, 0.32F, 6);
     public static final DeferredHolder<EntityType<?>, EntityType<Squid>> JELLYFISH = register(
             "jellyfish", Squid::new, MobCategory.WATER_CREATURE, 0.43F, 1.04F, 6);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SunsetElf>> SUNSET_ELF = ENTITY_TYPES.register(
+            "sunset_elf", () -> EntityType.Builder.of(SunsetElf::new, MobCategory.CREATURE)
+                    .sized(0.35F, 0.6F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .build(TwilightDusk.id("sunset_elf").toString()));
 
     private static <T extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<T>> register(
             String name, EntityType.EntityFactory<T> factory, MobCategory category,

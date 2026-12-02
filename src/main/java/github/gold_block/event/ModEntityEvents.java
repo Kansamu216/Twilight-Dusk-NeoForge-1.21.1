@@ -2,6 +2,7 @@ package github.gold_block.event;
 
 import github.gold_block.entity.DuskFrog;
 import github.gold_block.entity.DuskTadpole;
+import github.gold_block.entity.SunsetElf;
 import github.gold_block.registry.ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -11,6 +12,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.animal.Squid;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.level.LevelAccessor;
@@ -35,6 +37,7 @@ public final class ModEntityEvents {
         event.put(ModEntities.SMALL_BLACK_CARP.get(), AbstractFish.createAttributes().build());
         event.put(ModEntities.GLOW_COD.get(), AbstractFish.createAttributes().build());
         event.put(ModEntities.JELLYFISH.get(), Squid.createAttributes().build());
+        event.put(ModEntities.SUNSET_ELF.get(), Allay.createAttributes().build());
     }
 
     private static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -53,6 +56,9 @@ public final class ModEntityEvents {
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.JELLYFISH.get(), SpawnPlacementTypes.IN_WATER,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ModEntityEvents::checkInWater,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.SUNSET_ELF.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SunsetElf::checkSunsetElfSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
