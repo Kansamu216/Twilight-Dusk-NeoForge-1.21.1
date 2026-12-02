@@ -18,6 +18,7 @@ import github.gold_block.registry.ModStructures;
 import github.gold_block.compat.CuriosCompat;
 import github.gold_block.event.ModEntityEvents;
 import github.gold_block.network.TDNetwork;
+import github.gold_block.twilightlootr.init.TwilightLootrRegistry;
 
 @Mod(TwilightDusk.MODID)
 public final class TwilightDusk {
@@ -41,6 +42,7 @@ public final class TwilightDusk {
         ModStructures.STRUCTURE_TYPES.register(modEventBus);
         ModStructures.STRUCTURE_PLACEMENT_TYPES.register(modEventBus);
         ModEntityEvents.register(modEventBus);
+        TwilightLootrRegistry.register(modEventBus);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
         LOGGER.info("Twilight Dusk NeoForge 1.21.1 core registries loaded");
     }
