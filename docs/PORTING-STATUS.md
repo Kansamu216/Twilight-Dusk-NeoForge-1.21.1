@@ -30,7 +30,7 @@
 | 方块 | `dried_tower_spirit`、`dusk_frogspawn` |
 | 物品 | 上述两方块物品 + `phantom_ingot`、`phantom_armor_plate`、`maze_gel`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` |
 | 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf` |
-| 音效 | 8 个音效事件（矛 3 个、高塔乐魂 5 个） |
+| 音效 | 3 个矛音效事件（`spear_use`、`spear_attack`、`spear_hit`） |
 | 创造模式标签 | `main` |
 | 配置 | `twilight_lootr_enabled`、`fix_weather_command`、`phantom_knight_tools`、`scepter_retexture` |
 
@@ -48,9 +48,18 @@
 ### 资源
 
 - 6 个基础材料物品模型与纹理
-- `dusk_frogspawn` 方块状态、模型、纹理
+- `dusk_frogspawn` 方块状态、扁平贴片模型、纹理（改为继承原版 `FrogspawnBlock`）
 - `dried_tower_spirit` 方块状态与临时模型（沿用原版石头模型，待专用模型）
-- 6 个矛音效文件与 `sounds.json`
+- 6 个矛音效文件与 `sounds.json`（仅保留有音频资源的 3 条）
+
+### 重复内容整理
+
+见 [CONTENT-AUDIT.md](CONTENT-AUDIT.md)。摘要：
+
+- 剔除：5 个无音频资源的音效注册、19 条悬空 `sounds.json` 条目
+- 改造：`dusk_frogspawn` 收敛到原版 `FrogspawnBlock`；模型从 `cube_all` 改为 1.5 像素扁平贴片
+- 保留：6 种材料、`dried_tower_spirit`、6 种实体（原版均无等价物）
+- 争议项：蝌蚪桶、刷怪蛋、鱼类原版标签、`dried_tower_spirit` 模型，均已记录待人工确认
 
 ## 待迁移模块
 
