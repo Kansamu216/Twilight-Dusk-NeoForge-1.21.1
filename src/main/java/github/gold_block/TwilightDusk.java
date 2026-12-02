@@ -13,6 +13,7 @@ import github.gold_block.registry.ModSounds;
 import github.gold_block.registry.ModCreativeTabs;
 import github.gold_block.registry.ModEntities;
 import github.gold_block.registry.ModSpiritRecipes;
+import github.gold_block.compat.CuriosCompat;
 import github.gold_block.event.ModEntityEvents;
 
 @Mod(TwilightDusk.MODID)
@@ -30,6 +31,7 @@ public final class TwilightDusk {
         ModSounds.SOUND_EVENTS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);
         ModSpiritRecipes.SERIALIZERS.register(modEventBus);
+        modEventBus.addListener(CuriosCompat::registerCapabilities);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModEntityEvents.register(modEventBus);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);

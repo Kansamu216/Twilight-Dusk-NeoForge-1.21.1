@@ -3,6 +3,12 @@ package github.gold_block.registry;
 import github.gold_block.TwilightDusk;
 import net.minecraft.sounds.SoundEvents;
 import github.gold_block.item.BurstScepterItem;
+import github.gold_block.item.TimeWatchItem;
+import github.gold_block.item.medal.BlazingMedalItem;
+import github.gold_block.item.medal.FrigidMedalItem;
+import github.gold_block.item.medal.KnightMedalItem;
+import github.gold_block.item.medal.MedalItem;
+import github.gold_block.item.medal.TwilightMedalItem;
 import github.gold_block.item.FrostyPickItem;
 import github.gold_block.item.KnightArrowItem;
 import github.gold_block.item.MagicSwordItem;
@@ -64,6 +70,19 @@ public final class ModItems {
     public static final DeferredItem<Item> PHANTOM_AXE = ITEMS.register("phantom_axe",
             () -> new PhantomAxeItem(ModTiers.PHANTOM, 8.0F, -3.0F,
                     new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final DeferredItem<Item> MEDAL = ITEMS.register("medal",
+            () -> new MedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> TWILIGHT_MEDAL = ITEMS.register("twilight_medal",
+            () -> new TwilightMedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> FRIGID_MEDAL = ITEMS.register("frigid_medal",
+            () -> new FrigidMedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> BLAZING_MEDAL = ITEMS.register("blazing_medal",
+            () -> new BlazingMedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> KNIGHT_MEDAL = ITEMS.register("knight_medal",
+            () -> new KnightMedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> TIME_WATCH = ITEMS.register("time_watch",
+            () -> new TimeWatchItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<Item> FROSTY_PICK = ITEMS.register("frosty_pick",
             () -> new FrostyPickItem(new Item.Properties().rarity(Rarity.UNCOMMON)));

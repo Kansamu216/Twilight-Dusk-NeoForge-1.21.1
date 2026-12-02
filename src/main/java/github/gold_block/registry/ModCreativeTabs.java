@@ -29,6 +29,12 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.PHANTOM_SWORD.get());
                         output.accept(ModItems.PHANTOM_PICKAXE.get());
                         output.accept(ModItems.PHANTOM_AXE.get());
+                        output.accept(ModItems.MEDAL.get());
+                        output.accept(ModItems.TWILIGHT_MEDAL.get());
+                        output.accept(ModItems.FRIGID_MEDAL.get());
+                        output.accept(ModItems.BLAZING_MEDAL.get());
+                        output.accept(ModItems.KNIGHT_MEDAL.get());
+                        output.accept(ModItems.TIME_WATCH.get());
                         output.accept(ModItems.FROSTY_PICK.get());
                         output.accept(ModItems.TOWER_DESTROYER.get());
                         output.accept(ModItems.MAGIC_SWORD.get());
