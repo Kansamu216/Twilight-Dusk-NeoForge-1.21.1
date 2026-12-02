@@ -2,7 +2,14 @@ package github.gold_block.registry;
 
 import github.gold_block.TwilightDusk;
 import net.minecraft.sounds.SoundEvents;
+import github.gold_block.item.BurstScepterItem;
 import github.gold_block.item.KnightArrowItem;
+import github.gold_block.item.MagicSwordItem;
+import github.gold_block.item.NagaCurvedSwordItem;
+import github.gold_block.item.PhantomAxeItem;
+import github.gold_block.item.PhantomPickaxeItem;
+import github.gold_block.item.PhantomSwordItem;
+import github.gold_block.util.ModTiers;
 import github.gold_block.item.SpiritHarnessItem;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -11,6 +18,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.MobBucketItem;
+import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -44,6 +52,23 @@ public final class ModItems {
     public static final DeferredItem<Item> DUSK_TADPOLE_BUCKET = ITEMS.register("dusk_tadpole_bucket",
             () -> new MobBucketItem(ModEntities.DUSK_TADPOLE.get(), Fluids.WATER,
                     SoundEvents.BUCKET_EMPTY_FISH, new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> PHANTOM_SWORD = ITEMS.register("phantom_sword",
+            () -> new PhantomSwordItem(ModTiers.PHANTOM, 4, -2.4F,
+                    new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> PHANTOM_PICKAXE = ITEMS.register("phantom_pickaxe",
+            () -> new PhantomPickaxeItem(ModTiers.PHANTOM, 2, -2.8F,
+                    new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> PHANTOM_AXE = ITEMS.register("phantom_axe",
+            () -> new PhantomAxeItem(ModTiers.PHANTOM, 8.0F, -3.0F,
+                    new Item.Properties().rarity(Rarity.UNCOMMON)));
+
+    public static final DeferredItem<Item> MAGIC_SWORD = ITEMS.register("magic_sword",
+            () -> new MagicSwordItem(new Item.Properties().durability(250).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> NAGA_CURVED_SWORD = ITEMS.register("naga_curved_sword",
+            () -> new NagaCurvedSwordItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> BURST_SCEPTER = ITEMS.register("burst_scepter",
+            () -> new BurstScepterItem(new Item.Properties().durability(99).rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<Item> KNIGHT_ARROW = ITEMS.register("knight_arrow",
             () -> new KnightArrowItem(false, new Item.Properties()));

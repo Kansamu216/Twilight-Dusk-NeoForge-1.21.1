@@ -26,6 +26,12 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DUSK_FROG_SPAWN_EGG.get());
                         output.accept(ModItems.SUNSET_ELF_SPAWN_EGG.get());
                         output.accept(ModItems.DUSK_TADPOLE_BUCKET.get());
+                        output.accept(ModItems.PHANTOM_SWORD.get());
+                        output.accept(ModItems.PHANTOM_PICKAXE.get());
+                        output.accept(ModItems.PHANTOM_AXE.get());
+                        output.accept(ModItems.MAGIC_SWORD.get());
+                        output.accept(ModItems.NAGA_CURVED_SWORD.get());
+                        output.accept(ModItems.BURST_SCEPTER.get());
                         output.accept(ModItems.KNIGHT_ARROW.get());
                         output.accept(ModItems.PHANTOM_KNIGHT_ARROW.get());
                         output.accept(ModItems.GOBLIN_DRUID_SPAWN_EGG.get());
