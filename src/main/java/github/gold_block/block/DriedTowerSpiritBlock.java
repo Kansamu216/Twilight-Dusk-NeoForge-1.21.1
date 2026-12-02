@@ -1,6 +1,7 @@
 package github.gold_block.block;
 
 import github.gold_block.registry.ModSounds;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -8,7 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -71,6 +72,13 @@ public class DriedTowerSpiritBlock extends HorizontalDirectionalBlock implements
     /** 最高阶段。第 4 次喂食需要生成高塔乐魂幼体，待该实体迁移后接入。 */
     public static final int MAX_STAGE = 3;
 
+    public static final MapCodec<DriedTowerSpiritBlock> CODEC = simpleCodec(DriedTowerSpiritBlock::new);
+
+    @Override
+    public MapCodec<DriedTowerSpiritBlock> codec() {
+        return CODEC;
+    }
+
     public DriedTowerSpiritBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
@@ -119,20 +127,19 @@ public class DriedTowerSpiritBlock extends HorizontalDirectionalBlock implements
     }
 
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                 InteractionHand hand, BlockHitResult hit) {
-        ItemStack food = player.getItemInHand(hand);
+    public ItemInteractionResult useItemOn(ItemStack food, BlockState state, Level level, BlockPos pos,
+                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (!food.is(FOOD)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!advance(server, pos, state)) {
-            return InteractionResult.FAIL;
+            return ItemInteractionResult.FAIL;
         }
         if (!player.getAbilities().instabuild) {
             food.shrink(1);
@@ -140,7 +147,7 @@ public class DriedTowerSpiritBlock extends HorizontalDirectionalBlock implements
         level.playSound(null, pos, ModSounds.DRIED_TRANSITION.get(), SoundSource.BLOCKS, 1, 1);
         server.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                 pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 15, 0.35, 0.35, 0.35, 0.02);
-        return InteractionResult.CONSUME;
+        return ItemInteractionResult.CONSUME;
     }
 
     /**
