@@ -44,5 +44,7 @@
   "subtitles.twilight_dusk.tower_ghastling_hurt": "Tower Ghastling hurts",
   "subtitles.twilight_dusk.tower_ghastling_death": "Tower Ghastling dies",
   "entity.twilight_dusk.stronghold_slime": "Stronghold Slime",
-  "item.twilight_dusk.stronghold_slime_spawn_egg": "Stronghold Slime Spawn Egg"
+  "item.twilight_dusk.stronghold_slime_spawn_egg": "Stronghold Slime Spawn Egg",
+  "entity.twilight_dusk.goblin_druid": "Goblin Druid",
+  "item.twilight_dusk.goblin_druid_spawn_egg": "Goblin Druid Spawn Egg"
 }

@@ -26,6 +26,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DUSK_FROG_SPAWN_EGG.get());
                         output.accept(ModItems.SUNSET_ELF_SPAWN_EGG.get());
                         output.accept(ModItems.DUSK_TADPOLE_BUCKET.get());
+                        output.accept(ModItems.GOBLIN_DRUID_SPAWN_EGG.get());
                         output.accept(ModItems.STRONGHOLD_SLIME_SPAWN_EGG.get());
                         output.accept(ModItems.TOWER_SPIRIT_SPAWN_EGG.get());
                         ModItems.SPIRIT_HARNESSES.values().forEach(harness -> output.accept(harness.get()));

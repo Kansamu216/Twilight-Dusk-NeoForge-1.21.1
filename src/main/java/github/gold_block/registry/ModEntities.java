@@ -3,6 +3,7 @@ package github.gold_block.registry;
 import github.gold_block.TwilightDusk;
 import github.gold_block.entity.DuskFrog;
 import github.gold_block.entity.DuskTadpole;
+import github.gold_block.entity.GoblinDruid;
 import github.gold_block.entity.LakeFish;
 import github.gold_block.entity.LoyalAbai;
 import github.gold_block.entity.TowerSpirit;
@@ -30,6 +31,9 @@ public final class ModEntities {
             "glow_cod", LakeFish.GlowCod::new, MobCategory.WATER_AMBIENT, 0.42F, 0.32F, 6);
     public static final DeferredHolder<EntityType<?>, EntityType<Squid>> JELLYFISH = register(
             "jellyfish", Squid::new, MobCategory.WATER_CREATURE, 0.43F, 1.04F, 6);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GoblinDruid>> GOBLIN_DRUID = register(
+            "goblin_druid", GoblinDruid::new, MobCategory.MONSTER, 0.75F, 1.375F, 8);
 
     public static final DeferredHolder<EntityType<?>, EntityType<LoyalAbai>> LOYAL_ABAI = register(
             "loyal_abai", LoyalAbai::new, MobCategory.MONSTER, 0.6F, 1.8F, 8);

@@ -44,6 +44,9 @@ public final class ModItems {
             () -> new MobBucketItem(ModEntities.DUSK_TADPOLE.get(), Fluids.WATER,
                     SoundEvents.BUCKET_EMPTY_FISH, new Item.Properties().stacksTo(1)));
 
+    public static final DeferredItem<Item> GOBLIN_DRUID_SPAWN_EGG = ITEMS.register("goblin_druid_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.GOBLIN_DRUID.get(), 0x405124, 0x798047, new Item.Properties()));
+
     public static final DeferredItem<Item> STRONGHOLD_SLIME_SPAWN_EGG = ITEMS.register("stronghold_slime_spawn_egg",
             () -> new SpawnEggItem(ModEntities.STRONGHOLD_SLIME.get(), 0x526042, 0x262626, new Item.Properties()));
 
