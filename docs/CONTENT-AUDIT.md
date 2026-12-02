@@ -513,3 +513,38 @@ NeoForge 1.21.1 已移除。因为 Mixin 全部 `require = 0`，它**静默失�
 若要恢复，需要把地标抽选逻辑整体复制进本模组，代价是跟随暮色森林内部实现漂移，暂不采用。
 
 另：`dusk_ruins` 群系标签在原项目中没有任何结构 JSON 引用，属孤儿标签，已按纯数据迁移，未伪造结构定义。
+
+
+---
+
+## 十六、本轮并行迁移结论
+
+### 16.1 Lootr 适配（已完成，非降级）
+
+Lootr 1.21.1 NeoForge 版本存在：`1.21.1-1.11.38.127`（Modrinth，2026-09-25 release）。
+经 `javap` 核对，`LootrChestBlock`、`LootrChestBlockEntity`、`LootFiller`、`LootrAPI.getLootSeed` 均仍在，可继承扩展，因此按完整适配实现。
+
+**API 大改点**：旧的 `unpackLootTable(Player, Container, ResourceLocation, long)` 覆写点已移除（现 `unpackLootTable(Player)` 为 no-op），
+新扩展点是 `ILootrInfo.getDefaultFiller()`，返回 `LootFiller`；`LootFiller.unpackLootTable(ILootrInfoProvider, Player, Container)` 签名也变了。
+
+**一处外观降级**：原自定义 `TFLootrBossChestRenderer` 依赖旧 Lootr 的 `isOpened()/getOpeners()` 与 `ChestRenderer.getMaterial` 覆写，
+1.21.1 渲染体系已重构。改用 Lootr 自带的 public `LootrChestBlockRenderer`——开合动画与轮廓正常，但箱子贴图改用 Lootr 的。
+如需完全还原原版外观，需要补自定义 BER 与 blockstate/model 资源。
+
+### 16.2 跳过的 18 个 Mixin 及原因
+
+| 类别 | 具体 | 原因 |
+| --- | --- | --- |
+| 目标方法已移除/改名 | `CharmEventsMixin` | 1.21.1 的 `CharmEvents` 已改为实例方法 + 事件监听，原 `charmOfKeeping`/`keepsakeCasket` 不存在 |
+| 依赖的类未迁移 | `KnightPhantomMixin`、`LichEquipmentMixin`、`LichEquipmentSlotMixin`、`ZombieWandItemMixin`、`GuiGraphicsMixin`、`PhantomKnightRenderEvents` | 依赖 `PhantomKnightEquipment`、`LichEquipment`、`CasketFinalForm`、`ScepterModels` 等尚未迁移的类 |
+| 功能在 1.21.1 已由原生实现或本模组其它实现覆盖 | `BrittleFlaskItemMixin`、`GreaterFlaskItemMixin`、`ItemTooltipMixin`、`KeepsakeCasketBlockMixin`、`KeepsakeCasketBlockEntityMixin`、`InventoryDropAllMixin`、`PlayerScytheSweepMixin`、`LootPoolEntriesAccessor`、`SpearChargeMovementMixin` | 药水瓶与骨灰盒在 1.21.1 暮色森林中已原生具备；镰刀横扫改由 `ScytheSweepEvents` 承担；战利品改由全局修饰器体系承担 |
+| 需要与其它功能一并落地 | `ServerAdvancementManagerMixin` | 依赖 `twilightforest:lich_scepters` 成就与爆裂权杖数据契约 |
+
+### 16.3 本轮修掉的一处静默失效
+
+agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `KnightSpearItem` 广播的实体事件 100 没有消费端，
+`SpearAnimations.ticksSinceHit` 恒为无命中状态——**已迁移的第一/第三人称命中反馈动画处于静默失效**。
+已补入并登记到 `client` 数组。
+
+另：`TowerSpiritCameraMixin` 的常量匹配在原项目中写的是 `doubleValue=4.0`，实际字节码是 `float 4.0f`，
+原写法会静默失效；迁移时已改为 `floatValue=4.0`。
