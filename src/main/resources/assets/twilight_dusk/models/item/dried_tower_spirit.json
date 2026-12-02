@@ -1,1 +1,3 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/ghast_tear"}}
+{
+  "parent": "twilight_dusk:block/dried_tower_spirit_0"
+}

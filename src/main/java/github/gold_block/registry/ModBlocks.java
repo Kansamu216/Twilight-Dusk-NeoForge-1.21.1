@@ -12,10 +12,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(TwilightDusk.MODID);
 
-    public static final DeferredBlock<Block> DRIED_TOWER_SPIRIT = BLOCKS.registerSimpleBlock(
+    public static final DeferredBlock<Block> DRIED_TOWER_SPIRIT = BLOCKS.register(
             "dried_tower_spirit",
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.5F).noOcclusion()
-                    .sound(SoundType.STONE));
+            () -> new github.gold_block.block.DriedTowerSpiritBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(0.5F)
+                            .noOcclusion().sound(github.gold_block.block.DriedTowerSpiritBlock.SOUNDS)));
 
     public static final DeferredBlock<Block> DUSK_FROGSPAWN = BLOCKS.register(
             "dusk_frogspawn",

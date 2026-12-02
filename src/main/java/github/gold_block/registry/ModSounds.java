@@ -25,6 +25,15 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEAR_ATTACK = register("spear_attack");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPEAR_HIT = register("spear_hit");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_AMBIENT = register("block.dried_ghast.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_AMBIENT_WATER = register("block.dried_ghast.ambient_water");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_BREAK = register("block.dried_ghast.break");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_FALL = register("block.dried_ghast.fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_PLACE = register("block.dried_ghast.place");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_PLACE_IN_WATER = register("block.dried_ghast.place_in_water");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_STEP = register("block.dried_ghast.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRIED_TRANSITION = register("block.dried_ghast.transition");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(TwilightDusk.id(name)));
     }
