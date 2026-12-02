@@ -180,3 +180,48 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 - 其余条目均不在移植分支落地修复：它们要么属于原作设计取舍（B-04/B-05/B-10/B-12），
   要么在 1.21.1 上已被本轮清理掉的实现所覆盖（B-07/B-09/B-12）。
 - 移植主线（实体、方块、物品）不受这些条目阻塞。
+
+---
+
+## 九、物品行为与战斗系统迁移计划
+
+依据对原项目 `item/`（27 个类）与 `event/` 战斗事件的只读梳理，按「与暮色森林耦合程度」分三组。
+
+### A 组：纯原版，可一次成批
+
+`BurstScepterItem`、`MagicSwordItem`、`NagaCurvedSwordItem`、`PhantomSwordItem`、`PhantomPickaxeItem`、`PhantomAxeItem`、`PhantomEnchantRestriction`、`KnightArrowItem`、`SpiritHarnessItem`（已迁移）、`TimeWatchItem`、`flask/FlaskState`、`flask/FlaskTooltip`、`medal/*` 五个勋章类。
+
+### B 组：只依赖暮色森林公开注册项
+
+| 文件 | 依赖点 |
+| --- | --- |
+| `item/FrostyPickItem.java` | `TFMobEffects.FROSTY` |
+| `item/TowerDestroyerItem.java` | `TFBlocks.ENCASED_TOWERWOOD` |
+| `item/flask/FlaskBehavior.java` | `TFSounds.FLASK_FILL` |
+
+### C 组：依赖暮色森林工具/材质或实体
+
+`item/FieryTool.java`（`TwilightItemTier.FIERY`）、`KnightHammerItem`、`KnightSpearItem`、`PhantomKnightSpearItem`，以及经 `FieryTool` 间接耦合的 `FieryAxeItem`/`FieryShovelItem`/`FieryScytheItem`。
+
+**降级机会**：若把 `FieryTool.ignites()` 改绑本模组已有的 `util/FieryTier.FIERY`，三个炽铁工具即可从 C 组降级并入 A 组，显著扩大一次成批的范围。
+
+### 建议顺序
+
+1. **第 0 步**：解耦 `FieryTool` 与 `TwilightItemTier`，把炽铁三件并入 A 组
+2. **第 1 步**：A 组一次成批迁移（含 `Tier` 体系改造）
+3. **第 2 步**：B 组一次成批，只替换 `init.*` 引用
+4. **第 3 步**：C 组骑士系物品，必须与 `KnightHammerEvents`/`KnightSpearEvents` 同批（双向耦合）
+5. **第 4 步**：与 TF 实体无关的战斗事件（`ToolEvents`、`MagicSwordEvents`、`NagaCurvedSwordEvents`、`ScytheSweepEvents`、`MedalEvents`）
+6. **第 5 步**：依赖 TF 实体的掉落事件（`MonsterDropEvents`、`SnowQueenEvents`）随实体批次收尾
+
+### 本条线的主要 API 风险
+
+| 风险 | 证据 |
+| --- | --- |
+| `Tier`/`ToolTier` 与 `TierSortingRegistry` 重构 | `util/PhantomTier.java:10-11`、`util/FieryTier.java:9-10` |
+| `MobType` 枚举已移除 | `item/KnightSpearItem.java:17,252`、`event/ScytheSweepEvents.java:64` |
+| 附魔 `Holder` 化 | `item/KnightHammerItem.java:40,46`、`event/ScytheSweepEvents.java:67` |
+| `EnchantmentHelper` 方法改签名 | `item/KnightSpearItem.java:251,282,310,314` |
+| NBT 改为数据组件 | `item/flask/FlaskState.java:18,27` |
+| `appendHoverText` 参数改 `TooltipContext` | 17 处物品重写点 |
+| Curios 升级到 NeoForge 版 | `item/TimeWatchItem.java:19-20`、`item/medal/MedalItem.java:20-21` |

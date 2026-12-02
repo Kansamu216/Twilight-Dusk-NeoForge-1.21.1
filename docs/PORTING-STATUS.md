@@ -29,7 +29,7 @@
 | --- | --- |
 | 方块 | `dried_tower_spirit`、`dusk_frogspawn` |
 | 物品 | 上述两方块物品 + 16 色灵挽具 + `tower_spirit_spawn_egg` + `phantom_ingot`、`phantom_armor_plate`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` + `dusk_frog_spawn_egg`、`sunset_elf_spawn_egg`、`dusk_tadpole_bucket` |
-| 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`、`tower_spirit`、`stronghold_slime`、`loyal_abai`、`goblin_druid` |
+| 实体 | `dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`、`tower_spirit`、`stronghold_slime`、`loyal_abai`、`goblin_druid`、`knight_arrow`、`phantom_knight_arrow`、`burst_bolt` |
 | 音效 | 21 个音效事件（矛 3、高塔乐魂 5、失水方块 8、幽魂幼体 4 等），配套 67 个音频文件 |
 | 创造模式标签 | `main` |
 | 配置 | `twilight_lootr_enabled`、`fix_weather_command`、`phantom_knight_tools`、`scepter_retexture` |
@@ -74,12 +74,16 @@
 - 地牢史莱姆：生命值放大体型、只在骑士要塞内自然生成
 - 忠诚的阿白：霜冻攻击、误伤反击（原作者豁免），召唤改用 NeoForge 右键事件而非 Mixin
 - 哥布林德鲁伊：铁木锄施法、自然弹远程、去亡灵日晒与主动索敌
+- 骑士箭 / 幻影骑士箭：护甲与附魔穿透比例、幻影箭额外穿透两目标、可拾取还原
+- 炎爆弹：命中方块或生物爆炸，爆炸期间保护周围掉落物
+- **实体迁移已全部完成（13 种）**
 
 ## 待迁移模块
 
 按计划顺序：
 
-1. **暮光青蛙自定义 AI**：原项目 `DuskFrogAi` 是整份 `FrogAi` 拷贝，且繁殖物品依赖 `TFBlocks.FIREFLY` / `TFBlocks.CICADA`。本轮受「不得引入旧 Twilight Forest import」约束，改为下一轮先实现自有物品标签 `#twilight_dusk:frog_food` 与对应 `SensorType`，再接入 Brain
+1. **物品行为与战斗系统**（下一个阶段，顺序见 CONTENT-AUDIT 第九节）
+2. **暮光青蛙自定义 AI**：原项目 `DuskFrogAi` 是整份 `FrogAi` 拷贝，且繁殖物品依赖 `TFBlocks.FIREFLY` / `TFBlocks.CICADA`。本轮受「不得引入旧 Twilight Forest import」约束，改为下一轮先实现自有物品标签 `#twilight_dusk:frog_food` 与对应 `SensorType`，再接入 Brain
 2. **青蛙变种**：swamp / lake / labyrinth，需要 Twilight Forest 生物群系与结构判定，计划以隔离接口 `TwilightForestBiomeAccess` 实现，缺省回退到 swamp
 3. **其余实体**：地牢史莱姆、哥布林德鲁伊、高塔乐魂、忠诚的阿白（均依赖 Twilight Forest 内部类）
 4. **投射物**：骑士箭、幻影骑士箭、炎爆弹
