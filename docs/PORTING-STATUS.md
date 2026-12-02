@@ -23,13 +23,14 @@
 - 迁移基础创造模式标签页
 - 添加基础英文语言键
 - 添加暮光青蛙和暮光蝌蚪的最小 NeoForge 实体注册壳
+- 添加暮光青蛙和蝌蚪的 NeoForge 属性与生成事件入口
 
 ## 尚未完成
 
 - 运行构建和客户端启动。当前环境没有可用 Java Runtime，`./gradlew tasks --no-daemon` 尚未执行成功
 - Twilight Forest 依赖的最终 CurseMaven 文件 ID 尚未锁定
 - 物品模型、方块状态、纹理、音频文件和数据包尚未迁移
-- 实体 AI、属性、生成规则、Boss、结构、网络、Loot、渲染和 Mixin 尚未迁移
+- 实体 AI、变种、成长逻辑、Boss、结构、网络、Loot、渲染和 Mixin 尚未迁移
 - Curios、Lootr、Jade、JEI 依赖尚未加入
 
 ## 本批次范围
