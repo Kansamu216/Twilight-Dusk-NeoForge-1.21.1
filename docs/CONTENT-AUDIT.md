@@ -495,3 +495,21 @@ NeoForge 1.21.1 已移除。因为 Mixin 全部 `require = 0`，它**静默失�
 版本化且非可选时，两端协议不一致会在握手阶段直接拒绝连接并给出明确原因，
 而不是让长矛攻击静默失效。若将来需要「服务端可不装」的用法，再改为 `optional()` 并在发送侧加能力判断。
 协议版本号变化时（载荷格式改变）必须同步提升 `PROTOCOL_VERSION`。
+
+
+---
+
+## 十五、世界生成迁移的语义降级
+
+`MediumHillFrequencyPlacement.isSelectedChunk` 在原项目里把 `salt` 注入地标抽选
+（`Twilight-Dusk-audit/.../MediumHillFrequencyPlacement.java:52` 调用 `pickVarietyLandmark(x, z, seed + salt)`），
+让 cave/grave/library 三个结构用不同 salt 抽到不同地标。
+
+1.21.1 暮色森林的 `LegacyLandmarkPlacements.java:106` 签名变为 `pickVarietyLandmark(int chunkX, int chunkZ)`，
+不再接受外部种子，内部固定用 `WorldUtil.getOverworldSeed()`（`:118`）。
+
+后果：三个结构共享同一世界种子的抽选结果，只有 `offset_x/offset_z` 平移仍生效。
+这是**平台 API 移除导致的降级**，不是原项目缺陷；已在代码注释中标注。
+若要恢复，需要把地标抽选逻辑整体复制进本模组，代价是跟随暮色森林内部实现漂移，暂不采用。
+
+另：`dusk_ruins` 群系标签在原项目中没有任何结构 JSON 引用，属孤儿标签，已按纯数据迁移，未伪造结构定义。
