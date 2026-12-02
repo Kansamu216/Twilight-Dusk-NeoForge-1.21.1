@@ -23,9 +23,4 @@ public class KnightArrowItem extends ArrowItem {
         return phantom ? new PhantomKnightArrow(level, shooter) : new KnightArrow(level, shooter);
     }
 
-    /** 无限附魔仍然消耗此类箭矢，与原项目一致。 */
-    @Override
-    public boolean isInfinite(ItemStack stack, ItemStack bow, net.minecraft.world.entity.player.Player player) {
-        return false;
-    }
 }
