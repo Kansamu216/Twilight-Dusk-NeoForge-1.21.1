@@ -14,6 +14,7 @@ import github.gold_block.registry.ModCreativeTabs;
 import github.gold_block.registry.ModEffects;
 import github.gold_block.registry.ModEntities;
 import github.gold_block.registry.ModSpiritRecipes;
+import github.gold_block.registry.ModStructures;
 import github.gold_block.compat.CuriosCompat;
 import github.gold_block.event.ModEntityEvents;
 
@@ -35,6 +36,8 @@ public final class TwilightDusk {
         ModSpiritRecipes.SERIALIZERS.register(modEventBus);
         modEventBus.addListener(CuriosCompat::registerCapabilities);
         ModEntities.ENTITY_TYPES.register(modEventBus);
+        ModStructures.STRUCTURE_TYPES.register(modEventBus);
+        ModStructures.STRUCTURE_PLACEMENT_TYPES.register(modEventBus);
         ModEntityEvents.register(modEventBus);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
         LOGGER.info("Twilight Dusk NeoForge 1.21.1 core registries loaded");
