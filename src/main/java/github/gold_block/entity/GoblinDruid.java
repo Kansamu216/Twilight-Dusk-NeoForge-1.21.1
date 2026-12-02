@@ -8,7 +8,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.goal.FleeSunGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
@@ -116,11 +115,5 @@ public class GoblinDruid extends SkeletonDruid {
     @Override
     protected SoundEvent getDeathSound() {
         return TFSounds.GOBLIN_KNIGHT_DEATH.get();
-    }
-
-    @Override
-    protected float getEyeHeight(Pose pose, net.minecraft.world.entity.EntityDimensions dimensions) {
-        // 眼睛在帽子下方，约离地 18.5 像素。
-        return dimensions.height() * (18.5F / 22.0F);
     }
 }
