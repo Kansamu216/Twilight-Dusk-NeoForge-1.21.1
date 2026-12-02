@@ -46,6 +46,7 @@
 - 失水方块第 4 阶段：孵化高塔乐魂幼体（闭环已接通）
 - 高塔乐魂实体：飞行 AI、四人挽具骑乘、幼体成长
 - 16 色灵挽具与染色配方
+- 地牢史莱姆、忠诚的阿白、哥布林德鲁伊
 - 实体注册：`dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`
 - 实体属性注册与生成放置注册（NeoForge 1.21.1 事件）
 - 暮光蝌蚪：自定义成长逻辑 + Brain/AI
@@ -57,7 +58,7 @@
 
 - 暮光青蛙自定义 Brain/AI（需要先建立自有物品标签与 Sensor）
 - 青蛙变种（swamp / lake / labyrinth）与 Twilight Forest 生物群系判定
-- 其余 4 种实体（哥布林德鲁伊、地牢史莱姆、忠诚阿白）与 3 种投射物
+- 3 种投射物（骑士箭、幻影骑士箭、炎爆弹）
 - 战斗系统、Boss 强化、结构、世界生成
 - Lootr / Curios / Jade / JEI 兼容
 - 客户端渲染器、模型、GUI
