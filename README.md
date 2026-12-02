@@ -52,6 +52,7 @@
 - 物品 A 组：幻影剑/镐/斧、役法之刃、娜迦弯刀、炎爆权杖
 - 物品 B 组：极寒冰镐、高塔摧毁者
 - 骑士战锤：暴击下落加成、圆柱范围伤害与眩晕
+- 骑士箭穿透：护甲 40%/50%、附魔 10%/15%，幻影箭半重力
 - Curios 联动：5 枚勋章与时光怀表（自定义 medal 槽位）
 - 1.21.1 工具材质体系（`SimpleTier` + `attributes(...)`）
 - 实体注册：`dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`

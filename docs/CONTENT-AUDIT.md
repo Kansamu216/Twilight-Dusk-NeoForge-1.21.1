@@ -303,7 +303,35 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 
 | 项 | 原因 |
 | --- | --- |
-| 禁止横扫之刃的附魔限制 | 1.21.1 移除 `canApplyAtEnchantingTable` 与 `EnchantmentHelper.getEnchantments`，需改用附魔标签体系；目前战锤的 `PhantomEnchantRestriction` 仅为标记，**限制尚未生效**，属于已知行为差异 |
+| 禁止横扫之刃的附魔限制 | **已解决**：1.21.1 的附魔适用性由 `supported_items` 标签决定，`sweeping_edge` 的适用范围是 `#minecraft:enchantable/sword`。本模组没有把 `knight_hammer` 加入该标签，因此战锤天然无法获得横扫之刃，原限制已达成。**副作用**：战锤同时无法获得其它剑类附魔，与原项目「仅禁止横扫之刃」不同，已记录待确认 |
 | 骑士长矛整批 | `MobType`、`getDamageBonus`、`getKnockbackBonus`、`getFireAspect`、`ItemStack.hurtEnemy` 等均缺失，且依赖 10 个 Mixin |
 
 **处理原则**：以上条目一律不猜测 API 形态，逐项用 CI 定论后再落地。
+
+
+---
+
+## 十二、骑士系统迁移进度
+
+| 组件 | 状态 | 依据 |
+| --- | --- | --- |
+| 骑士金属材质 | 已完成 | `TFToolMaterials.java:17` + `BlockTagGenerator.java:817`（钻石级采集） |
+| `KnightHammerItem` | 已完成 | 原 `KnightHammerItem.java:26`，伤害 6 / 攻速 -3.1 |
+| `KnightHammerEvents` | 已完成 | 原 `KnightHammerEvents.java:30-135`（暴击记录、高度加成、圆柱范围、40t 眩晕） |
+| 战锤配方与提示 | 已完成 | 原 `recipes/knight_hammer.json`、`lang/en_us.json:60-62` 逐字迁移 |
+| 骑士箭 / 幻影骑士箭实体 | 已完成（前批） | `KnightArrow.java:12-42`、`PhantomKnightArrow.java:12-62` |
+| 箭护甲穿透 40% / 50% | 已完成 | `ArrowPenetrationMath` + `KnightArrowArmorMixin`、`KnightArrowPlayerArmorMixin` |
+| 箭附魔穿透 10% / 15% | 已完成 | `KnightArrowEnchantmentMixin` |
+| 幻影箭半重力 | 已完成 | `PhantomArrowGravityMixin` |
+| `isInfinite` 恒 false | **受阻** | 1.21.1 `ArrowItem` 已无 `isInfinite(ItemStack, ItemStack, Player)`；已从代码中移除，记录为已知差异 |
+| 骑士长矛整批 | 未开始 | 见 11.2 |
+
+### 12.1 Mixin 基建说明
+
+暮色森林 1.21.1 分支**没有任何 Mixin**（无 `mixins.json`、无 `@Mixin`），因此无可照抄的配置。本项目按 NeoForge MDG 常规方式自建：
+
+- `src/main/resources/twilight_dusk.mixins.json`（`compatibilityLevel: JAVA_21`）
+- `neoforge.mods.toml` 的 `[[mixins]] config="${mod_id}.mixins.json"`
+- 四个 Mixin 均带 `require = 0`，与原项目一致：目标方法缺失时静默降级而不是崩溃
+
+CI 已确认 `@WrapOperation`/`@ModifyVariable` 所需的 MixinExtras 在 NeoForge 21.1 环境中可用。
