@@ -548,3 +548,39 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 
 另：`TowerSpiritCameraMixin` 的常量匹配在原项目中写的是 `doubleValue=4.0`，实际字节码是 `float 4.0f`，
 原写法会静默失效；迁移时已改为 `floatValue=4.0`。
+
+
+---
+
+## 十七、真实运行验证结果（首次）
+
+首次用 `./gradlew runServer` 真实启动专用服务器，发现 **6 类只有运行期才暴露的缺陷**，全部已修复：
+
+| # | 缺陷 | 后果 | 修复 |
+| --- | --- | --- | --- |
+| 1 | Curios 9.6.1 要求 NeoForge ≥ 21.1.265，项目用 21.1.209 | **服务器直接启动失败**（Missing mandatory dependencies） | 降级到 Curios 9.5.1（要求 `[21.1.60,)`），`mods.toml` 版本范围改 `[9.5,10)` |
+| 2 | `mods.toml` 要求暮色森林 `[4.8,5)`，运行期实际是 4.7.3040 | **服务器直接启动失败** | 改为 `[4.7,5)`，与 Gradle 实际拉取的版本一致 |
+| 3 | 21 个配方用 1.20.1 的 `"result": {"item": ...}` | 全部配方解析失败（含 16 色挽具、骑士战锤/长矛、炽铁镰） | 改为 1.21.1 的 `"result": {"id": ...}` |
+| 4 | `lich_magic_sword` 用 `minecraft:random_chance_with_looting` | 该条件 1.21.1 已移除，修饰器整条被丢弃 | 概率判定移入 `LichSwordModifier` 代码（`0.3 + 0.05×抢夺`），比映射到新条件更精确 |
+| 5 | `LootContextParams.KILLER_ENTITY` | 1.21.1 已改名 | 改为 `ATTACKING_ENTITY` |
+| 6 | 数据包内放了 `README.md` | `Invalid path in pack` 警告 | 移到 `docs/SWEEPING-EDGE-OVERRIDE.md` |
+
+**修复后最终状态**：服务器 `Done (0.851s)`，日志 **0 个 ERROR**、0 个战利品解码警告、0 个配方解析错误。
+
+### 17.1 运行期确认生效的项目
+
+- **9 个服务端 Mixin 全部注入成功**：`IceBlockMixin`、`KnightArrowArmorMixin`、`KnightArrowEnchantmentMixin`、`KnightArrowPlayerArmorMixin`、`PhantomArrowGravityMixin`、`SpearAttackMixin`、`SpearKnockbackMixin`、`SpearSwingDurationMixin`、`TowerSpiritPrecisePositionMixin`
+- 三条依赖正确加载：`twilight_dusk 1.2.0-neoforge.1`、`curios 9.5.1+1.21.1`、`lootr 1.21.1-1.11.38.127`
+- 世界生成、战利品表、群系标签、配方、Curios 槽位数据全部被数据包加载器接受
+
+### 17.2 仍未验证的部分
+
+- **客户端 Mixin 12 个未验证**：`runServer` 只加载 `mixins` 数组，不加载 `client` 数组。需要 `runClient`（需要图形界面）或 GameTest 才能确认。
+- **渲染外观未验证**：贴图、模型、动画只能在客户端看到。
+- **结构实际生成未验证**：本次只确认结构 JSON 被接受，未进入暮色森林维度观察是否真正生成。
+
+### 17.3 重要更正
+
+此前文档多处写「依赖暮色森林 4.8.3345」，**实际依赖一直是 4.7.3040**（CurseMaven 文件 ID 6368480）。
+这也解释了早前 `TFItems.MAZE_SLIME_BALL` 等符号找不到的现象——不是发布版落后于源码，而是我们引用的是 4.7 分支。
+后续所有「暮色森林 1.21.1 源码」作为参考的结论，应理解为**4.8 分支源码**，与实际依赖版本存在差异，需要以运行期验证为准。
