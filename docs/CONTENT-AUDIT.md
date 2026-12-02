@@ -411,7 +411,30 @@ NeoForge 21.1.209 的 `useAmmo` 中，箭矢「免费」只有三种来源：创
 
 | 项 | 说明 |
 | --- | --- |
-| `SpearKnockbackMixin` | 用 `isSuppressingKnockback` 抑制原生击退的注入还没接，因此当前击退会叠加原版击退 |
-| `SpearPickMixin` | 准星距离仍为原版，长矛的攻击距离只对扫掠生效，准星不跟随 |
-| `SpearAttackMixin`、动画三条 | 未迁移；`performJab` 已实现但没有入口调用它 |
+| ~~`SpearKnockbackMixin`~~ | **已迁移**：`knockback(DDD)` HEAD 取消，靠 `isSuppressingKnockback` 标记 |
+| ~~`SpearPickMixin`~~ | **已迁移**：准星放宽到长矛最大距离，并在选取后剔除最小距离内目标 |
+| ~~`SpearAttackMixin`~~ | **已迁移**：`Player.attack` HEAD 取消原版攻击，满蓄力才 `performJab` |
+| ~~`SpearSwingDurationMixin`~~ | **已迁移**：挥击时长改为长矛的 20 tick |
+| 动画三条 | **未迁移**（见 13.4） |
 | 幻影长矛 `PhantomKnightSpearItem` | 未迁移（`SpearProfile` 已可复用） |
+
+
+### 13.4 长矛 Mixin 现状与偏离说明
+
+已迁移并一次通过 CI：`SpearAttackMixin`、`SpearKnockbackMixin`、`SpearSwingDurationMixin`（common）
+与 `SpearPickMixin`（client）。配置里已按标准把仅客户端可用的 Mixin 放进 `client` 数组，避免服务端加载 `GameRenderer` 崩溃。
+
+**一处已知行为偏离（需确认）**：原项目通过自定义网络包 `SpearJabPacket` 上报攻击，
+因此**即使准星没有指向任何实体也能出手**（`performJab` 自身按视线范围扫掠）。
+本项目没有迁移网络包（`ModNetwork` 尚未建立），改用「原版攻击路径 + 服务端 `Player.attack` 拦截」，
+实际效果是**必须准星指向延长距离内的实体才会触发长矛攻击**。
+正常交战场景不受影响，但「对着空气挥矛扫到侧后方敌人」这一原行为缺失。
+
+要完全对齐需要三步：建立 `ModNetwork` 与 `SpearJabPayload`、
+在 `Minecraft.startAttack` 里改发自定义包、服务端接收后调用 `performJab`。
+该项待确认是否排期。
+
+**动画三条**（`SpearSwingAnimationMixin`、`SpearHandRenderMixin`、`SpearThirdPersonItemMixin`）
+依赖客户端模型与手持渲染的具体方法描述符，且需要先迁移 `SpearAnimations` 的动画数学。
+它们只影响观感、不影响战斗结算，且猜描述符会导致静默失效或客户端崩溃，
+因此按「不猜 API」的约定留到下一批单独确认后再做。
