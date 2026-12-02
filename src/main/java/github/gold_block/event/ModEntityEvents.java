@@ -3,6 +3,7 @@ package github.gold_block.event;
 import github.gold_block.entity.DuskFrog;
 import github.gold_block.entity.DuskTadpole;
 import github.gold_block.entity.SunsetElf;
+import github.gold_block.entity.LoyalAbai;
 import github.gold_block.entity.StrongholdSlime;
 import github.gold_block.entity.TowerSpirit;
 import github.gold_block.registry.ModEntities;
@@ -42,6 +43,7 @@ public final class ModEntityEvents {
         event.put(ModEntities.SUNSET_ELF.get(), Allay.createAttributes().build());
         event.put(ModEntities.TOWER_SPIRIT.get(), TowerSpirit.createAttributes().build());
         event.put(ModEntities.STRONGHOLD_SLIME.get(), StrongholdSlime.createAttributes().build());
+        event.put(ModEntities.LOYAL_ABAI.get(), twilightforest.entity.monster.LoyalZombie.registerAttributes().build());
     }
 
     private static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
