@@ -1,21 +1,40 @@
 package github.gold_block.entity;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 
-/** Initial 1.21.1 NeoForge implementation with isolated custom growth behavior. */
+/**
+ * 暮光蝌蚪。
+ *
+ * <p>已迁移自定义成长计时：约 24000 tick 后转换为 {@link DuskFrog}，
+ * 并保留自定义名称、无敌与持久化状态。</p>
+ */
 public class DuskTadpole extends Tadpole {
     private static final int TICKS_TO_GROW = 24000;
     private int growthAge;
 
     public DuskTadpole(EntityType<? extends Tadpole> type, Level level) {
         super(type, level);
+    }
+
+    /**
+     * 暮光蝌蚪生成判定：生成位置必须处于水中。
+     *
+     * <p>使用自有流体标签判定，避免依赖未核实的原版静态方法。</p>
+     */
+    public static boolean checkDuskTadpoleSpawnRules(EntityType<DuskTadpole> type, LevelAccessor level,
+                                                     MobSpawnType reason, BlockPos pos, RandomSource random) {
+        return level.getFluidState(pos).is(FluidTags.WATER);
     }
 
 

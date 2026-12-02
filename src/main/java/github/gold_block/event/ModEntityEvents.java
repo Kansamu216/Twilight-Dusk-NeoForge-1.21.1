@@ -1,7 +1,8 @@
 package github.gold_block.event;
 
+import github.gold_block.entity.DuskFrog;
+import github.gold_block.entity.DuskTadpole;
 import github.gold_block.registry.ModEntities;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.frog.Tadpole;
@@ -26,10 +27,10 @@ public final class ModEntityEvents {
 
     private static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
         event.register(ModEntities.DUSK_FROG.get(), SpawnPlacementTypes.ON_GROUND,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DuskFrog::checkDuskFrogSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(ModEntities.DUSK_TADPOLE.get(), SpawnPlacementTypes.IN_WATER,
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DuskTadpole::checkDuskTadpoleSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 }
