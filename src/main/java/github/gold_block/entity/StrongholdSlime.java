@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -126,7 +127,7 @@ public class StrongholdSlime extends Slime {
             return false;
         }
         return server.structureManager().getStructureAt(pos, structure).isValid()
-                && Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
+                && Mob.checkMobSpawnRules(type, level, reason, pos, random);
     }
 
     /** 供生成事件与测试引用的模组 ID 快捷方式。 */
