@@ -14,7 +14,10 @@
     "SpearSwingDurationMixin"
   ],
   "client": [
-    "SpearPickMixin"
+    "SpearHandRenderMixin",
+    "SpearPickMixin",
+    "SpearSwingAnimationMixin",
+    "SpearThirdPersonItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1
