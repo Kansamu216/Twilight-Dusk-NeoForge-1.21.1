@@ -1,7 +1,5 @@
 package github.gold_block.event;
 
-import github.gold_block.entity.DuskFrog;
-import github.gold_block.entity.DuskTadpole;
 import github.gold_block.registry.ModEntities;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacementTypes;

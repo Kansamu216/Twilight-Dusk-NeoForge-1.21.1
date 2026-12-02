@@ -1,9 +1,10 @@
 package github.gold_block.entity;
 
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.level.Level;
@@ -51,7 +52,7 @@ public class DuskTadpole extends Tadpole {
         }
         frog.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
         frog.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(frog.blockPosition()),
-                MobSpawnType.CONVERSION, (SpawnGroupData) null, null);
+                MobSpawnType.CONVERSION, (SpawnGroupData) null);
         frog.setNoAi(this.isNoAi());
         if (this.hasCustomName()) {
             frog.setCustomName(this.getCustomName());
