@@ -1,5 +1,7 @@
 package github.gold_block.entity;
 
+import com.google.common.collect.ImmutableList;
+import com.mojang.serialization.Dynamic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -9,6 +11,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.sensing.Sensor;
+import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -16,11 +22,32 @@ import net.minecraft.world.level.LevelAccessor;
 /**
  * 暮光蝌蚪。
  *
- * <p>已迁移自定义成长计时：约 24000 tick 后转换为 {@link DuskFrog}，
- * 并保留自定义名称、无敌与持久化状态。</p>
+ * <p>已迁移：自定义成长计时（约 24000 tick 后转换为 {@link DuskFrog}）、
+ * 生成判定，以及不依赖 Twilight Forest 内部 API 的 Brain 行为。</p>
  */
 public class DuskTadpole extends Tadpole {
     private static final int TICKS_TO_GROW = 24000;
+
+    private static final ImmutableList<SensorType<? extends Sensor<? super DuskTadpole>>> SENSOR_TYPES =
+            ImmutableList.of(
+                    SensorType.NEAREST_LIVING_ENTITIES,
+                    SensorType.NEAREST_PLAYERS,
+                    SensorType.HURT_BY,
+                    SensorType.FROG_TEMPTATIONS);
+
+    private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
+            MemoryModuleType.LOOK_TARGET,
+            MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+            MemoryModuleType.WALK_TARGET,
+            MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
+            MemoryModuleType.PATH,
+            MemoryModuleType.NEAREST_VISIBLE_ADULT,
+            MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
+            MemoryModuleType.IS_TEMPTED,
+            MemoryModuleType.TEMPTING_PLAYER,
+            MemoryModuleType.BREED_TARGET,
+            MemoryModuleType.IS_PANICKING);
+
     private int growthAge;
 
     public DuskTadpole(EntityType<? extends Tadpole> type, Level level) {
@@ -37,6 +64,32 @@ public class DuskTadpole extends Tadpole {
         return level.getFluidState(pos).is(FluidTags.WATER);
     }
 
+    @Override
+    protected Brain.Provider<DuskTadpole> brainProvider() {
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+    }
+
+    @Override
+    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
+        return DuskTadpoleAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public Brain<DuskTadpole> getBrain() {
+        return (Brain<DuskTadpole>) super.getBrain();
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        this.level().getProfiler().push("duskTadpoleBrain");
+        this.getBrain().tick((ServerLevel) this.level(), this);
+        this.level().getProfiler().pop();
+        this.level().getProfiler().push("duskTadpoleActivityUpdate");
+        DuskTadpoleAi.updateActivity(this);
+        this.level().getProfiler().pop();
+        super.customServerAiStep();
+    }
 
     @Override
     public void aiStep() {
