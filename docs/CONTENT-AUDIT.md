@@ -303,7 +303,7 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 
 | 项 | 原因 |
 | --- | --- |
-| 禁止横扫之刃的附魔限制 | **已解决**：1.21.1 的附魔适用性由 `supported_items` 标签决定，`sweeping_edge` 的适用范围是 `#minecraft:enchantable/sword`。本模组没有把 `knight_hammer` 加入该标签，因此战锤天然无法获得横扫之刃，原限制已达成。**副作用**：战锤同时无法获得其它剑类附魔，与原项目「仅禁止横扫之刃」不同，已记录待确认 |
+| 禁止横扫之刃的附魔限制 | **已解决（方案见 12.2）** |
 | 骑士长矛整批 | `MobType`、`getDamageBonus`、`getKnockbackBonus`、`getFireAspect`、`ItemStack.hurtEnemy` 等均缺失，且依赖 10 个 Mixin |
 
 **处理原则**：以上条目一律不猜测 API 形态，逐项用 CI 定论后再落地。
@@ -335,3 +335,29 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 - 四个 Mixin 均带 `require = 0`，与原项目一致：目标方法缺失时静默降级而不是崩溃
 
 CI 已确认 `@WrapOperation`/`@ModifyVariable` 所需的 MixinExtras 在 NeoForge 21.1 环境中可用。
+
+
+### 12.2 战锤附魔适用性方案（定稿）
+
+1.21.1 的附魔适用性由数据标签 `supported_items` 决定，且原版把剑类附魔拆成多个标签：
+`#enchantable/sharp_weapon`（锋利）、`#enchantable/weapon`（亡灵/节肢杀手）、`#enchantable/fire_aspect`、
+`#enchantable/sword`（击退/抢夺/横扫之刃）、`#enchantable/durability`。这些标签最终都经 `#minecraft:swords` 汇聚，
+而 `#minecraft:swords` 在 1.21.1 中只被这几个附魔标签引用。
+
+采用方案：
+
+| 文件 | 作用 |
+| --- | --- |
+| `data/minecraft/tags/item/swords.json` | 追加 `knight_hammer`、`phantom_sword`、`magic_sword`、`naga_curved_sword`，使这些剑类武器恢复 1.20.1 的默认附魔能力 |
+| `data/minecraft/enchantment/sweeping_edge.json` | 逐字复制原版 1.21.1 定义，**仅**把 `supported_items` 换成 `#twilight_dusk:enchantable/sweeping_edge` |
+| `data/twilight_dusk/tags/item/enchantable/sweeping_edge.json` | 显式列原版 6 把剑，不含战锤 |
+| `data/twilight_dusk/tags/item/enchantable/README.md` | 记录覆盖出处、机制与升级复核点 |
+
+为什么不只用标签：`sweeping_edge`、`knockback`、`looting` 共用 `#enchantable/sword`，无法只排除横扫之刃。
+1.21.1 原版**不支持**标签条目的 `!id` 排除语法，因此只能显式枚举原版剑。
+
+**升级到更高 MC/NeoForge 时的复核点**：
+1. 目标版本 `sweeping_edge.json` 是否变化（更高版本 `attribute` 已从 `minecraft:player.sweeping_damage_ratio` 改为 `minecraft:sweeping_damage_ratio`，`supported_items` 也可能改为 `#minecraft:enchantable/sweeping`）
+2. 原版剑列表变化时需同步自定义标签
+3. 若目标版本支持 `!` 排除语法，可简化为 `["#minecraft:enchantable/sword", "!twilight_dusk:knight_hammer"]`
+4. 确认目标版本是否有新增逻辑读取 `#minecraft:swords`（避免把战锤当剑处理）
