@@ -1,0 +1,32 @@
+package github.gold_block.registry;
+
+import github.gold_block.TwilightDusk;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModCreativeTabs {
+    public static final DeferredRegister<CreativeModeTab> TABS =
+            DeferredRegister.create(net.minecraft.core.registries.Registries.CREATIVE_MODE_TAB, TwilightDusk.MODID);
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN = TABS.register("main", () ->
+            CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup." + TwilightDusk.MODID))
+                    .icon(() -> new ItemStack(ModItems.PHANTOM_INGOT.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.PHANTOM_INGOT.get());
+                        output.accept(ModItems.PHANTOM_ARMOR_PLATE.get());
+                        output.accept(ModItems.MAZE_GEL.get());
+                        output.accept(ModItems.EXTREME_COLD_ICE_BONES.get());
+                        output.accept(ModItems.RUSTED_IRON_SHEET.get());
+                        output.accept(ModItems.AURORA_ICE_HEART.get());
+                        output.accept(ModItems.DRIED_TOWER_SPIRIT.get());
+                        output.accept(ModItems.DUSK_FROGSPAWN.get());
+                    })
+                    .build());
+
+    private ModCreativeTabs() {
+    }
+}

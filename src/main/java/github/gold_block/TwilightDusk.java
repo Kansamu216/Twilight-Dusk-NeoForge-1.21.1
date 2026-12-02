@@ -3,15 +3,30 @@ package github.gold_block;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
+
+import github.gold_block.registry.ModBlocks;
+import github.gold_block.registry.ModItems;
+import github.gold_block.registry.ModSounds;
+import github.gold_block.registry.ModCreativeTabs;
 
 @Mod(TwilightDusk.MODID)
 public final class TwilightDusk {
     public static final String MODID = "twilight_dusk";
     public static final Logger LOGGER = LogUtils.getLogger();
 
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
+
     public TwilightDusk(IEventBus modEventBus, ModContainer modContainer) {
-        LOGGER.info("Twilight Dusk NeoForge 1.21.1 bootstrap loaded");
+        ModBlocks.BLOCKS.register(modEventBus);
+        ModItems.ITEMS.register(modEventBus);
+        ModSounds.SOUND_EVENTS.register(modEventBus);
+        ModCreativeTabs.TABS.register(modEventBus);
+        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
+        LOGGER.info("Twilight Dusk NeoForge 1.21.1 core registries loaded");
     }
 }

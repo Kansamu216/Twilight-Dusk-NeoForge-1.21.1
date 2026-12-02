@@ -1,3 +1,11 @@
 {
-  "itemGroup.twilight_dusk": "Twilight: Dusk"
+  "itemGroup.twilight_dusk": "Twilight: Dusk",
+  "block.twilight_dusk.dried_tower_spirit": "Dried Tower Spirit",
+  "block.twilight_dusk.dusk_frogspawn": "Dusk Frogspawn",
+  "item.twilight_dusk.phantom_ingot": "Phantom Knight Metal Ingot",
+  "item.twilight_dusk.phantom_armor_plate": "Phantom Armor Plate",
+  "item.twilight_dusk.maze_gel": "Maze Gel",
+  "item.twilight_dusk.extreme_cold_ice_bones": "Extreme Cold Ice Bones",
+  "item.twilight_dusk.rusted_iron_sheet": "Rusted Iron Sheet",
+  "item.twilight_dusk.aurora_ice_heart": "Aurora Ice Heart"
 }

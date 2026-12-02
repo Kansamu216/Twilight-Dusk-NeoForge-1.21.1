@@ -15,20 +15,29 @@
 - 模组入口改为 NeoForge 1.21.1 注入构造器
 - `neoforge.mods.toml` 改为 NeoForge 依赖格式
 - 保留 MIT 许可和原作者信息
-- 建立最小配置类
-- 建立最小英文语言文件
+- 建立 NeoForge 配置类
+- 建立核心注册入口
+- 迁移基础方块注册：`dried_tower_spirit`、`dusk_frogspawn`
+- 迁移基础物品注册：六种材料和掉落物
+- 迁移基础音效注册入口
+- 迁移基础创造模式标签页
+- 添加基础英文语言键
 
 ## 尚未完成
 
 - 运行构建和客户端启动。当前环境没有可用 Java Runtime，`./gradlew tasks --no-daemon` 尚未执行成功
 - Twilight Forest 依赖的最终 CurseMaven 文件 ID 尚未锁定
-- Curios、Lootr、Jade、JEI 依赖尚未加入。它们应在对应兼容模块开始时加入
-- 旧 Forge 源码尚未复制进新工程
-- 物品、实体、注册表、事件、网络、Loot、渲染和 Mixin 尚未迁移
+- 物品模型、方块状态、纹理、音频文件和数据包尚未迁移
+- 实体、AI、战斗、Boss、结构、网络、Loot、渲染和 Mixin 尚未迁移
+- Curios、Lootr、Jade、JEI 依赖尚未加入
+
+## 本批次范围
+
+本批次只建立可独立验证的基础注册，不恢复 Forge 旧实现，也不声明任何游戏功能已完成。方块当前使用 NeoForge 基础方块行为，专用方块逻辑和自定义方块实体将在后续批次迁移。
 
 ## 下一步
 
 1. 在 Java 21 环境运行 `./gradlew tasks`、`./gradlew build` 和 `./gradlew runClient`。
-2. 锁定 Twilight Forest 4.8.3345 实际依赖坐标并加入开发运行环境。
-3. 迁移核心注册表和资源，不引入 Boss、Lootr 或 Mixin。
-4. 每一批迁移后运行 dedicated server。
+2. 补齐基础物品模型、方块状态、纹理和音效资源。
+3. 锁定 Twilight Forest 4.8.3345 实际依赖坐标并加入开发运行环境。
+4. 迁移实体注册和属性，不引入 Boss、Lootr 或 Mixin。
