@@ -374,3 +374,44 @@ NeoForge 21.1.209 的 `useAmmo` 中，箭矢「免费」只有三种来源：创
 结论：**即使不加覆写，默认行为也已符合原项目**。保留覆写的作用是把原项目的显式契约固化，并防止未来 NeoForge 或数据包把 `ammo_use` 扩展到全部箭矢时行为漂移。
 
 **更正**：上一轮文档里「`isInfinite` 已不存在」是错误结论，实际是签名变化。
+
+
+---
+
+## 十三、骑士长矛迁移（本批完成范围）
+
+### 13.1 已确认的 1.21.1 等价写法（全部经 CI 编译验证）
+
+| 原 1.20.1 写法 | 1.21.1 写法 | 证据 |
+| --- | --- | --- |
+| `super(tier, bonusDamage, attackSpeed - 4.0F, properties)` | `super(tier, properties.attributes(SwordItem.createAttributes(tier, bonusDamage, attackSpeed - 4.0F)))` | 暮色森林 `KnightmetalSwordItem.java:15-17`、`TFItems.java:148` |
+| `getUseDuration(ItemStack)` / `stack.getUseDuration()` | `getUseDuration(ItemStack, LivingEntity)` / `getUseDuration(stack, user)` | 暮色森林 `OreMagnetItem.java:73,117` |
+| `EnchantmentHelper.getDamageBonus(weapon, mobType)` | `EnchantmentHelper.modifyDamage(ServerLevel, ItemStack, LivingEntity, DamageSource, 0.0F)` 取加成量 | 暮色森林 `EntityUtil.java:142` |
+| `EnchantmentHelper.getKnockbackBonus(attacker)` | `EnchantmentHelper.modifyKnockback(ServerLevel, ItemStack, LivingEntity, DamageSource, 0.0F)` | 暮色森林 `EntityUtil.java:168` |
+| `EnchantmentHelper.getFireAspect(attacker)` | `getEnchantmentLevel(registryAccess().holderOrThrow(Enchantments.FIRE_ASPECT), attacker)` | 本次 CI 验证：`Enchantments.FIRE_ASPECT` 是 `ResourceKey`，需先取 `Holder` |
+| `doPostHurtEffects` + `doPostDamageEffects` | `EnchantmentHelper.doPostAttackEffects(ServerLevel, Entity, DamageSource)` | 暮色森林 `EntityUtil.java:157` |
+| `ItemStack.hurtEnemy(target, attacker)` | `ItemStack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND)` | 暮色森林 `ChainBlock.java:149` |
+| `setSecondsOnFire(n)` | `igniteForSeconds(n)` | 暮色森林 `HydraHeadContainer.java:707` |
+| `level.getEntities(attacker, area, predicate)` | `level.getEntitiesOfClass(Entity.class, area, predicate)` | 本次 CI 验证通过 |
+| `MobType` 判定 | 由 `modifyDamage` 内部按伤害类型处理，无需显式取 mobType | 同上 |
+
+### 13.2 已迁移并与原项目逐项对齐的行为
+
+- 常量：`MIN_REACH 2.0` / `MAX_REACH 4.5` / 创造 `2.0–6.5` / `HITBOX_MARGIN 0.125` / `MINIMUM_ATTACK_CHARGE 1.0` / `KNOCKBACK_MIN_SPEED 5.1` / `DAMAGE_MIN_RELATIVE_SPEED 4.6` / `CONTACT_COOLDOWN_TICKS 10` / `KINETIC_HIT_EVENT 100` / `KNOCKBACK_BASE 0.4`
+- 蓄力参数 `SpearProfile`：延迟 0.4s、下马 2.5s 且最低速度 7、击退 5.5s、伤害 8.75s、倍率 0.95（单列 `SpearProfile.java`，便于幻影长矛复用）
+- 速度采样：位置差 ×20，单 tick 位移超过 8 格时归零
+- 扫掠：先方块截断，再 `AABB` 线段求交，最后对外扩盒与遮挡做二次判定
+- 伤害：`攻击力 + floor(相对速度 × 倍率)`；非主动使用时 `damage × (0.2 + scale² × 0.8)` 且加成 `× scale`
+- 击退：`0.4 + 附魔击退 × 0.5`，非主动使用时自身速度 ×0.6 并取消疾跑
+- 下马：命中载具乘客时 `stopRiding`
+- 命中后：耐久 −1、火焰附加 `level × 4` 秒、附魔后效、饥饿 0.1、伤害 >2 时显示伤害粒子
+- `KnightSpearEvents`：护甲目标追加 `DerivedDamageSource` 魔法伤害（普通矛 2.0），临时清零无敌帧后恢复
+
+### 13.3 尚未迁移
+
+| 项 | 说明 |
+| --- | --- |
+| `SpearKnockbackMixin` | 用 `isSuppressingKnockback` 抑制原生击退的注入还没接，因此当前击退会叠加原版击退 |
+| `SpearPickMixin` | 准星距离仍为原版，长矛的攻击距离只对扫掠生效，准星不跟随 |
+| `SpearAttackMixin`、动画三条 | 未迁移；`performJab` 已实现但没有入口调用它 |
+| 幻影长矛 `PhantomKnightSpearItem` | 未迁移（`SpearProfile` 已可复用） |
