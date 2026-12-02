@@ -70,5 +70,6 @@
   "item.twilight_dusk.fiery_shovel": "Fiery Shovel",
   "effect.twilight_dusk.dizziness": "Dizziness",
   "item.twilight_dusk.knight_hammer": "Knight Hammer",
-  "tooltip.twilight_dusk.knight_hammer.desc": "§5- Critical hits deal §62§5 physical damage and stun for §62§5 seconds in a cylinder §65§5 blocks across and §61§5 block tall\n§5- Beyond §63§5 blocks fallen, each extra block adds §61§5 attack damage (up to §66§5) and §60.5§5 area damage (up to §63§5)\n§5- Cannot receive Sweeping Edge"
+  "tooltip.twilight_dusk.knight_hammer.desc": "§5- Critical hits deal §62§5 physical damage and stun for §62§5 seconds in a cylinder §65§5 blocks across and §61§5 block tall\n§5- Beyond §63§5 blocks fallen, each extra block adds §61§5 attack damage (up to §66§5) and §60.5§5 area damage (up to §63§5)\n§5- Cannot receive Sweeping Edge",
+  "item.twilight_dusk.knight_spear": "Knight Spear"
 }

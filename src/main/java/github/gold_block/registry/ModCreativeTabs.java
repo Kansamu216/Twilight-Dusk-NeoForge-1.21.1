@@ -42,6 +42,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.MAGIC_SWORD.get());
                         output.accept(ModItems.NAGA_CURVED_SWORD.get());
                         output.accept(ModItems.BURST_SCEPTER.get());
+                        output.accept(ModItems.KNIGHT_SPEAR.get());
                         output.accept(ModItems.KNIGHT_HAMMER.get());
                         output.accept(ModItems.KNIGHT_ARROW.get());
                         output.accept(ModItems.PHANTOM_KNIGHT_ARROW.get());

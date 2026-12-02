@@ -14,6 +14,7 @@ import github.gold_block.item.FieryShovelItem;
 import github.gold_block.item.FrostyPickItem;
 import github.gold_block.item.KnightArrowItem;
 import github.gold_block.item.KnightHammerItem;
+import github.gold_block.item.KnightSpearItem;
 import github.gold_block.item.MagicSwordItem;
 import github.gold_block.item.NagaCurvedSwordItem;
 import github.gold_block.item.PhantomAxeItem;
@@ -108,6 +109,9 @@ public final class ModItems {
             () -> new NagaCurvedSwordItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> BURST_SCEPTER = ITEMS.register("burst_scepter",
             () -> new BurstScepterItem(new Item.Properties().durability(99).rarity(Rarity.UNCOMMON)));
+
+    public static final DeferredItem<Item> KNIGHT_SPEAR = ITEMS.register("knight_spear",
+            () -> new KnightSpearItem(new Item.Properties().durability(1240).rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<Item> KNIGHT_ARROW = ITEMS.register("knight_arrow",
             () -> new KnightArrowItem(false, new Item.Properties()));
