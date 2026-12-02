@@ -26,8 +26,8 @@ public class SpiritHarnessItem extends Item {
         DispenserBlock.registerBehavior(this, new DefaultDispenseItemBehavior() {
             @Override
             protected ItemStack execute(BlockSource source, ItemStack stack) {
-                var pos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
-                for (var spirit : source.getLevel().getEntitiesOfClass(TowerSpirit.class,
+                var pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                for (var spirit : source.level().getEntitiesOfClass(TowerSpirit.class,
                         new AABB(pos), entity -> entity.isAlive() && !entity.isBaby() && !entity.hasHarness())) {
                     spirit.setItemSlot(EquipmentSlot.CHEST, stack.copyWithCount(1));
                     spirit.setDropChance(EquipmentSlot.CHEST, 2.0F);
