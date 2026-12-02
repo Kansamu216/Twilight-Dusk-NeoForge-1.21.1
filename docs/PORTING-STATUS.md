@@ -1,45 +1,88 @@
 # Twilight-Dusk 1.21.1 NeoForge 移植状态
 
-## 当前基线
+最后更新：随仓库提交同步维护
 
-- Minecraft：1.21.1
-- NeoForge：21.1.209
-- Java：21
-- Twilight Forest：4.8.x，依赖版本需在首次可用构建后以实际发布文件锁定
-- 源码来源：Forge 1.20.1，commit `de671826ef7b5d2bc168925d41eb70ba692f0094`
+## 基线
 
-## 已完成
+| 项目 | 值 |
+| --- | --- |
+| Minecraft | 1.21.1 |
+| NeoForge | 21.1.209 |
+| Java | 21 |
+| Twilight Forest | 4.8.x（`[4.8,5)`） |
+| 构建插件 | ModDevGradle 2.0.149 |
+| 上游源码 | Forge 1.20.1，commit `de671826` |
+| CI | GitHub Actions，`./gradlew build` 已通过 |
 
-- 从官方 NeoForge ModDevGradle MDK 建立独立工程
-- 模组 ID 改为 `twilight_dusk`
-- 模组入口改为 NeoForge 1.21.1 注入构造器
-- `neoforge.mods.toml` 改为 NeoForge 依赖格式
-- 保留 MIT 许可和原作者信息
-- 建立 NeoForge 配置类
-- 建立核心注册入口
-- 迁移基础方块注册：`dried_tower_spirit`、`dusk_frogspawn`
-- 迁移基础物品注册：六种材料和掉落物
-- 迁移基础音效注册入口
-- 迁移基础创造模式标签页
-- 添加基础英文语言键
-- 添加暮光青蛙和暮光蝌蚪的最小 NeoForge 实体注册壳
-- 添加暮光青蛙和蝌蚪的 NeoForge 属性与生成事件入口
+## 已完成模块
 
-## 尚未完成
+### 构建与元数据
 
-- 运行构建和客户端启动。当前环境没有可用 Java Runtime，`./gradlew tasks --no-daemon` 尚未执行成功
-- Twilight Forest 依赖的最终 CurseMaven 文件 ID 尚未锁定
-- 物品模型、方块状态、纹理、音频文件和数据包尚未迁移
-- 实体 AI、变种、成长逻辑、Boss、结构、网络、Loot、渲染和 Mixin 尚未迁移
-- Curios、Lootr、Jade、JEI 依赖尚未加入
+- ModDevGradle 工程、Gradle 8 Wrapper、Java 21 工具链
+- `neoforge.mods.toml` 模板化生成
+- MIT 许可、原作者署名
+- GitHub Actions 编译流水线
 
-## 本批次范围
+### 注册
 
-本批次只建立可独立验证的基础注册和实体类型壳，不恢复 Forge 旧实现，也不声明任何游戏功能已完成。方块当前使用 NeoForge 基础方块行为；青蛙和蝌蚪当前只完成 EntityType 与构造器壳，Brain、变种、属性、生成规则、成长逻辑和客户端 renderer 将在后续批次迁移。
+| 注册表 | 内容 |
+| --- | --- |
+| 方块 | `dried_tower_spirit`、`dusk_frogspawn` |
+| 物品 | 上述两方块物品 + `phantom_ingot`、`phantom_armor_plate`、`maze_gel`、`extreme_cold_ice_bones`、`rusted_iron_sheet`、`aurora_ice_heart` |
+| 实体 | `dusk_frog`、`dusk_tadpole` |
+| 音效 | 8 个音效事件（矛 3 个、高塔乐魂 5 个） |
+| 创造模式标签 | `main` |
+| 配置 | `twilight_lootr_enabled`、`fix_weather_command`、`phantom_knight_tools`、`scepter_retexture` |
 
-## 下一步
+### 实体
 
-1. 在 Java 21 环境运行 `./gradlew tasks`、`./gradlew build` 和 `./gradlew runClient`。
-2. 补齐基础物品模型、方块状态、纹理和音效资源。
-3. 锁定 Twilight Forest 4.8.3345 实际依赖坐标并加入开发运行环境。
-4. 迁移实体注册和属性，不引入 Boss、Lootr 或 Mixin。
+- `DuskFrog`：继承原版 `Frog`，仅注册与属性，行为尚未迁移
+- `DuskTadpole`：继承原版 `Tadpole`，已实现自定义成长计时（24000 tick）并转换为 `DuskFrog`
+- 属性注册：`EntityAttributeCreationEvent`
+- 生成放置：`RegisterSpawnPlacementsEvent`，当前使用通用 `Mob::checkMobSpawnRules`
+
+### 资源
+
+- 6 个基础材料物品模型与纹理
+- `dusk_frogspawn` 方块状态、模型、纹理
+- `dried_tower_spirit` 方块状态与临时模型（沿用原版石头模型，待专用模型）
+- 6 个矛音效文件与 `sounds.json`
+
+## 待迁移模块
+
+按计划顺序：
+
+1. **实体 AI**：青蛙/蝌蚪 Brain、行为、记忆模块
+2. **青蛙变种**：swamp / lake / labyrinth，需要 Twilight Forest 生物群系与结构判定
+3. **其余实体**：地牢史莱姆、哥布林德鲁伊、夕灵、高塔乐魂、忠诚阿白、水生生物
+4. **投射物**：骑士箭、幻影骑士箭、炎爆弹
+5. **物品行为**：工具、武器、权杖、勋章、怀表、Sprit Harness
+6. **战斗系统**：伤害事件、护甲穿透、眩晕效果
+7. **Boss 联动**：巫妖、幻影骑士、雪女王
+8. **结构与世界生成**
+9. **Loot 系统**：Forge Global Loot Modifier 需改写为数据包或 NeoForge 方案
+10. **客户端**：渲染器、模型、GUI、动画
+11. **Mixin**：约 30 个，需逐个核对 1.21.1 目标签名
+12. **兼容层**：Lootr、Curios、Jade、JEI
+
+## 已知差异与风险
+
+| 项 | 说明 |
+| --- | --- |
+| `finalizeSpawn` | 1.21.1 为 4 参数，已移除 1.20.1 的 `CompoundTag` 参数 |
+| Tadpole 包路径 | 1.21.1 为 `net.minecraft.world.entity.animal.frog.Tadpole` |
+| `Frog.checkFrogSpawnRules` | 与子类同擦除签名冲突，暂用 `Mob::checkMobSpawnRules` 过渡 |
+| Curios | 1.21.1 使用 Curios 9.x，接口与 5.x 不同 |
+| Forge 事件 | 全部改为 `net.neoforged.neoforge.event.*` |
+| 数据组件 | 1.21.1 使用 `DataComponentType` 替代部分 NBT |
+
+## 验证记录
+
+| 检查 | 结果 |
+| --- | --- |
+| `./gradlew build`（GitHub Actions, ubuntu + JDK 21） | 通过 |
+| JSON 资源语法 | 通过 |
+| Forge / 旧 Twilight Forest / Curios / Lootr / Mixin 残留 import 扫描 | 无 |
+| 客户端启动 | 未验证 |
+| 专用服务端启动 | 未验证 |
+| 联机与存档 | 未验证 |
