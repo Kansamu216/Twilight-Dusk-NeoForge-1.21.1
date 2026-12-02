@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import github.gold_block.item.KnightSpearItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,6 +20,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * <p>行为对齐 Twilight Dusk 原项目 {@code mixin/SpearPickMixin}：
  * 手持长矛时把实体选取距离放宽到长矛最大距离，
  * 并在选取结束后剔除最小攻击距离以内的目标。</p>
+ *
+ * <p>目标方法用 1.21.1 的 {@code Player#entityInteractionRange()}。
+ * Forge 1.20.1 引入的 {@code getEntityReach()} 在 NeoForge 1.21.1 已不存在，
+ * 直接沿用旧描述符会因 {@code require = 0} 而静默失效（准星永远停在 3 格）。</p>
  */
 @Mixin(GameRenderer.class)
 public abstract class SpearPickMixin {
@@ -26,8 +31,8 @@ public abstract class SpearPickMixin {
     private Minecraft minecraft;
 
     @WrapOperation(method = "pick", require = 0, at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/player/LocalPlayer;getEntityReach()D"))
-    private double twilight_dusk$spearEntityReach(LocalPlayer player, Operation<Double> original) {
+            target = "Lnet/minecraft/world/entity/player/Player;entityInteractionRange()D"))
+    private double twilight_dusk$spearEntityReach(Player player, Operation<Double> original) {
         double reach = original.call(player);
         if (player.getMainHandItem().getItem() instanceof KnightSpearItem) {
             return KnightSpearItem.maxReach(player);

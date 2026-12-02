@@ -421,20 +421,50 @@ NeoForge 21.1.209 的 `useAmmo` 中，箭矢「免费」只有三种来源：创
 
 ### 13.4 长矛 Mixin 现状与偏离说明
 
-已迁移并一次通过 CI：`SpearAttackMixin`、`SpearKnockbackMixin`、`SpearSwingDurationMixin`（common）
-与 `SpearPickMixin`（client）。配置里已按标准把仅客户端可用的 Mixin 放进 `client` 数组，避免服务端加载 `GameRenderer` 崩溃。
+已迁移并通过 CI：`SpearAttackMixin`、`SpearKnockbackMixin`、`SpearSwingDurationMixin`（common），
+`SpearPickMixin`、`SpearSwingAnimationMixin`、`SpearHandRenderMixin`、`SpearThirdPersonItemMixin`（client）。
 
-**一处已知行为偏离（需确认）**：原项目通过自定义网络包 `SpearJabPacket` 上报攻击，
-因此**即使准星没有指向任何实体也能出手**（`performJab` 自身按视线范围扫掠）。
-本项目没有迁移网络包（`ModNetwork` 尚未建立），改用「原版攻击路径 + 服务端 `Player.attack` 拦截」，
-实际效果是**必须准星指向延长距离内的实体才会触发长矛攻击**。
-正常交战场景不受影响，但「对着空气挥矛扫到侧后方敌人」这一原行为缺失。
+#### 13.4.1 网络包调研结论
 
-要完全对齐需要三步：建立 `ModNetwork` 与 `SpearJabPayload`、
-在 `Minecraft.startAttack` 里改发自定义包、服务端接收后调用 `performJab`。
-该项待确认是否排期。
+**原项目为什么用 `SpearJabPacket`：架构选择，根因是原版协议限制。**
 
-**动画三条**（`SpearSwingAnimationMixin`、`SpearHandRenderMixin`、`SpearThirdPersonItemMixin`）
-依赖客户端模型与手持渲染的具体方法描述符，且需要先迁移 `SpearAnimations` 的动画数学。
-它们只影响观感、不影响战斗结算，且猜描述符会导致静默失效或客户端崩溃，
-因此按「不猜 API」的约定留到下一批单独确认后再做。
+git 历史证据：
+- `0e49370`（2026-10-29，新增骑士武器）的长矛是纯 `SwordItem` + 触及距离属性，走原版攻击
+- `1d11670`（2026-10-31，重做长矛系统）新增 `ModNetwork`、`MinecraftSpearAttackMixin`、`SpearAttackMixin`，提交信息原文写明「左键接管为突刺：不再走原版攻击与挖掘」「准星实体选取延长至 4.5 格，贴身 2 格不选中」
+- 三个文件此后从未被修改（`git log --follow` 各只有一条记录），说明不是反复打补丁的产物
+
+原版协议表达不了的三件事：
+1. `ServerboundInteractPacket` 只带**一个**实体 ID，服务端只 `player.attack(那一个实体)`，无法「一次突刺沿视线扫多个目标」
+2. 原版 `hitResult` 是 0→reach 的射线，无法表达「最近 2 格不要」的死区
+3. `Minecraft.startAttack` 点方块必然 `startDestroyBlock`，无法「点方块也当突刺」
+
+**两种方案的行为差异（已核对 1.20.4 与 1.21.1 反编译源，`startAttack` 两者逐字相同）**
+
+| 场景 | 自定义包（原设计） | 当前移植版 |
+| --- | --- | --- |
+| 准星指空/指方块 | 能出手 | **不能**，MISS 分支只吃 10 tick `missTime` |
+| 空挥代价 | 无 | 0.5 秒不能攻击 + 攻速条清零 |
+| 侧后方目标 | **打不到**（线段扫掠） | 打不到 |
+| 4.0–4.5 格目标 | 能 | **不能**，服务端 `canInteractWithEntity` 上限 = 3.0 + 1.0 |
+| 出刺音效 | 客户端本地播放，零延迟 | 服务端 `playSound` 排除攻击者 → 攻击者听不到 |
+| 左键挖方块 | 禁用 | **未禁用**，长矛能挖方块 |
+
+**更正上版文档的一处说法**：此前写的「对着空气挥矛扫到侧后方敌人」不准确。`sweep()` 只做「视线线段 ∩ 碰撞箱」判定，侧后方本来就打不到。补包补回来的是空挥出手、多目标扫掠、4.0–4.5 格与禁用挖掘，**不是扇形 AOE**。
+
+**结论：建议补，中等优先级。** 工作量约 2 个新文件 + 3 处编辑、110–120 行：`network/TDNetwork.java`（payload + registrar）、`mixin/MinecraftSpearAttackMixin.java`（`startAttack` HEAD 取消 + 发包 + 本地音效 + `continueAttack` 抑制）、`mixins.json` 登记、`TwilightDusk.java` 挂监听。
+
+风险：
+- 必须保证客户端在 HEAD 取消原版攻击，否则一次点击会走两条路径重复结算
+- `versioned("1")` 不加 `optional()` 时两端 mod 版本必须一致，否则直接拒绝连接（现象是「连不上」而非「没伤害」）
+- 需要两进程实测五个用例：空挥、点方块、4.0–4.5 格、贴身 2 格、连续点击
+
+**未核验项**：本机无 1.20.1 反编译源，`startAttack` 以 1.20.4 与 1.21.1 对照推断同形；NeoForge 21.1 的 `PayloadRegistrar` 源码未逐字核验，API 存在性由暮色森林 21.1.209 的真实调用保证。
+
+#### 13.4.2 本轮修掉的一个静默缺陷
+
+`SpearPickMixin` 原来 `@WrapOperation` 的目标是 `LocalPlayer#getEntityReach()D`——这是 **Forge 1.20.1 补丁**引入的方法，
+NeoForge 1.21.1 已移除。因为 Mixin 全部 `require = 0`，它**静默失效**：准星一直停在原版 3.0 格，
+长矛设计的 4.5 / 6.5 格从未生效。本轮已改为 1.21.1 的 `Player#entityInteractionRange()D`。
+
+注意：Mixin 目标描述符是字符串，写错**不会导致编译失败**，只会在运行时静默跳过。
+这类缺陷只能靠运行期验证发现，CI 无法拦截。
