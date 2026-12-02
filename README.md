@@ -49,6 +49,9 @@
 - 地牢史莱姆、忠诚的阿白、哥布林德鲁伊
 - 骑士箭、幻影骑士箭、炎爆弹三种投射物
 - **13 种实体已全部迁移完成**
+- 物品 A 组：幻影剑/镐/斧、役法之刃、娜迦弯刀、炎爆权杖
+- 物品 B 组：极寒冰镐、高塔摧毁者
+- 1.21.1 工具材质体系（`SimpleTier` + `attributes(...)`）
 - 实体注册：`dusk_frog`、`dusk_tadpole`、`small_black_carp`、`glow_cod`、`jellyfish`、`sunset_elf`
 - 实体属性注册与生成放置注册（NeoForge 1.21.1 事件）
 - 暮光蝌蚪：自定义成长逻辑 + Brain/AI
@@ -57,6 +60,8 @@
 - 湖鱼与水母：禁用水桶捕捉、水中生成判定
 
 ## 尚未完成
+
+- 勋章与时光怀表（依赖 Curios，需先确定 Curios 接入方案）
 
 - 暮光青蛙自定义 Brain/AI（需要先建立自有物品标签与 Sensor）
 - 青蛙变种（swamp / lake / labyrinth）与 Twilight Forest 生物群系判定
