@@ -36,7 +36,7 @@ public class LoyalAbai extends LoyalZombie {
     public boolean doHurtTarget(Entity target) {
         boolean hit = super.doHurtTarget(target);
         if (hit && target instanceof LivingEntity living) {
-            living.addEffect(new MobEffectInstance(TFMobEffects.FROSTY.get(), FROST_TICKS, 0), this);
+            living.addEffect(new MobEffectInstance(TFMobEffects.FROSTY, FROST_TICKS, 0), this);
         }
         return hit;
     }
