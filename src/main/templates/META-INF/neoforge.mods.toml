@@ -26,14 +26,14 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="twilightforest"
 type="required"
-versionRange="[4.8,5)"
+versionRange="[4.7,5)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.${mod_id}]]
 modId="curios"
 type="required"
-versionRange="[9.6,10)"
+versionRange="[9.5,10)"
 ordering="AFTER"
 side="BOTH"
 

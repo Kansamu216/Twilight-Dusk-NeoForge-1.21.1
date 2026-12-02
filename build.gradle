@@ -128,7 +128,7 @@ configurations {
 
 dependencies {
     implementation "curse.maven:the-twilight-forest-227639:6368480"
-    implementation "top.theillusivec4.curios:curios-neoforge:9.6.1+1.21.1"
+    implementation "top.theillusivec4.curios:curios-neoforge:9.5.1+1.21.1"
     // Lootr 为可选依赖：编译期需要其 API，运行时仅在安装 Lootr 时加载（localRuntime，不传递给下游）。
     compileOnly "maven.modrinth:lootr:1.21.1-1.11.38.127"
     localRuntime "maven.modrinth:lootr:1.21.1-1.11.38.127"
