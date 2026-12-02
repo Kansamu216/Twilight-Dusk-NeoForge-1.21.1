@@ -276,16 +276,34 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 
 | 阻塞点 | 原位置 | 现状 |
 | --- | --- | --- |
-| `CriticalHitEvent` | `KnightHammerEvents.java:18` | 暮色森林 1.21.1 全库无此类，需确认 NeoForge 1.21.1 是否仍提供暴击事件 |
-| `event.setAmount` | `KnightHammerEvents.java:73` | 改为 `DamageContainer.setNewDamage`，事件类型换成 `LivingIncomingDamageEvent` |
+| `CriticalHitEvent` | `KnightHammerEvents.java:18` | **已确认**：NeoForge 1.21.1 保留该事件，但 API 改为 `isCriticalHit()` / `getDamageMultiplier()` / `getTarget()`，不再有 `Result`/`isVanillaCritical()` |
+| `event.setAmount` | `KnightHammerEvents.java:73` | **已完成**：改为 `LivingIncomingDamageEvent` + `DamageContainer.setNewDamage` |
 | `EnchantmentHelper.getDamageBonus` + `MobType` | `KnightSpearItem.java:251-252` | 两者均已移除，改用 `modifyDamage`；`MobType` 无直接等价 |
 | `EnchantmentHelper.getKnockbackBonus` | `KnightSpearItem.java:282` | 改用 `modifyKnockback`，需要自行构造 DamageSource |
 | `EnchantmentHelper.getFireAspect` | `KnightSpearItem.java:310` | 无等价，需另行确认 |
 | `doPostHurtEffects` / `doPostDamageEffects` | `KnightSpearItem.java:314-315` | 合并为 `doPostAttackEffects` |
 | `ItemStack.hurtEnemy` | `KnightSpearItem.java:304` | 改为 `ItemStack.hurtAndBreak(int, LivingEntity, EquipmentSlot)` |
-| `DamageSource` 子类化 `DerivedDamageSource` | 两个事件类 | 1.21.1 的 `typeHolder()` 等价形式需确认，可能要改用 DamageType 注册表构造 |
+| `DamageSource` 子类化 `DerivedDamageSource` | 两个事件类 | **已确认**：1.21.1 仍可继承 `DamageSource(Holder<DamageType>, Entity, Entity)`，`typeHolder()` 可用，已迁移并通过 CI |
 | `getAttackStrengthScale` / `resetAttackStrengthTicker` | `KnightSpearItem.java:141,150,254`、`KnightHammerEvents.java:52` | 暮色森林 1.21.1 未使用，存在性待确认 |
 | `canApplyAtEnchantingTable` | `KnightHammerItem.java:39-41` | 已移除，改由附魔标签驱动 |
 | `TwilightItemTier` | `KnightHammerItem.java:18`、`KnightSpearItem.java:36` | 已由 `ModTiers` 体系取代，骑士金属材质在本项目内定义 |
 
-**处理原则**：以上条目一律不猜测 API 形态。下一批先把 `DerivedDamageSource` 与 `EventGuard` 迁好，再用 CI 逐项验证事件类签名。
+### 11.1 本轮已解决
+
+| 项 | 结论 |
+| --- | --- |
+| `EventGuard` | 已迁移，异常改走 `TwilightDusk.LOGGER.error` |
+| `DerivedDamageSource` | 已迁移，`typeHolder()` 在 1.21.1 可用 |
+| 骑士金属材质 | 已按暮色森林 `TFToolMaterials.KNIGHTMETAL` 数值建立（512 耐久 / 8.0 速度 / +3 攻击 / 8 附魔度，钻石级采集） |
+| `KnightHammerItem` | 已迁移，使用 `SwordItem.createAttributes` |
+| `KnightHammerEvents` | 已迁移：暴击记录、下落高度加成、半径 2.5 / 半高 0.5 圆柱范围伤害、40 tick 眩晕 |
+| 战锤配方与提示文本 | 已按原项目 JSON 逐字迁移 |
+
+### 11.2 仍阻塞
+
+| 项 | 原因 |
+| --- | --- |
+| 禁止横扫之刃的附魔限制 | 1.21.1 移除 `canApplyAtEnchantingTable` 与 `EnchantmentHelper.getEnchantments`，需改用附魔标签体系；目前战锤的 `PhantomEnchantRestriction` 仅为标记，**限制尚未生效**，属于已知行为差异 |
+| 骑士长矛整批 | `MobType`、`getDamageBonus`、`getKnockbackBonus`、`getFireAspect`、`ItemStack.hurtEnemy` 等均缺失，且依赖 10 个 Mixin |
+
+**处理原则**：以上条目一律不猜测 API 形态，逐项用 CI 定论后再落地。
