@@ -3,7 +3,10 @@ package github.gold_block.registry;
 import github.gold_block.TwilightDusk;
 import github.gold_block.entity.DuskFrog;
 import github.gold_block.entity.DuskTadpole;
+import github.gold_block.entity.BurstBolt;
 import github.gold_block.entity.GoblinDruid;
+import github.gold_block.entity.KnightArrow;
+import github.gold_block.entity.PhantomKnightArrow;
 import github.gold_block.entity.LakeFish;
 import github.gold_block.entity.LoyalAbai;
 import github.gold_block.entity.TowerSpirit;
@@ -31,6 +34,20 @@ public final class ModEntities {
             "glow_cod", LakeFish.GlowCod::new, MobCategory.WATER_AMBIENT, 0.42F, 0.32F, 6);
     public static final DeferredHolder<EntityType<?>, EntityType<Squid>> JELLYFISH = register(
             "jellyfish", Squid::new, MobCategory.WATER_CREATURE, 0.43F, 1.04F, 6);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<KnightArrow>> KNIGHT_ARROW = ENTITY_TYPES.register(
+            "knight_arrow", () -> EntityType.Builder.<KnightArrow>of(KnightArrow::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20)
+                    .build(TwilightDusk.id("knight_arrow").toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<PhantomKnightArrow>> PHANTOM_KNIGHT_ARROW =
+            ENTITY_TYPES.register("phantom_knight_arrow",
+                    () -> EntityType.Builder.<PhantomKnightArrow>of(PhantomKnightArrow::new, MobCategory.MISC)
+                            .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20)
+                            .build(TwilightDusk.id("phantom_knight_arrow").toString()));
+    public static final DeferredHolder<EntityType<?>, EntityType<BurstBolt>> BURST_BOLT = ENTITY_TYPES.register(
+            "burst_bolt", () -> EntityType.Builder.<BurstBolt>of(BurstBolt::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
+                    .build(TwilightDusk.id("burst_bolt").toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GoblinDruid>> GOBLIN_DRUID = register(
             "goblin_druid", GoblinDruid::new, MobCategory.MONSTER, 0.75F, 1.375F, 8);

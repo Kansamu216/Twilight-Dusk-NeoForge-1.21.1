@@ -2,6 +2,7 @@ package github.gold_block.registry;
 
 import github.gold_block.TwilightDusk;
 import net.minecraft.sounds.SoundEvents;
+import github.gold_block.item.KnightArrowItem;
 import github.gold_block.item.SpiritHarnessItem;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -43,6 +44,11 @@ public final class ModItems {
     public static final DeferredItem<Item> DUSK_TADPOLE_BUCKET = ITEMS.register("dusk_tadpole_bucket",
             () -> new MobBucketItem(ModEntities.DUSK_TADPOLE.get(), Fluids.WATER,
                     SoundEvents.BUCKET_EMPTY_FISH, new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> KNIGHT_ARROW = ITEMS.register("knight_arrow",
+            () -> new KnightArrowItem(false, new Item.Properties()));
+    public static final DeferredItem<Item> PHANTOM_KNIGHT_ARROW = ITEMS.register("phantom_knight_arrow",
+            () -> new KnightArrowItem(true, new Item.Properties()));
 
     public static final DeferredItem<Item> GOBLIN_DRUID_SPAWN_EGG = ITEMS.register("goblin_druid_spawn_egg",
             () -> new SpawnEggItem(ModEntities.GOBLIN_DRUID.get(), 0x405124, 0x798047, new Item.Properties()));

@@ -46,5 +46,10 @@
   "entity.twilight_dusk.stronghold_slime": "Stronghold Slime",
   "item.twilight_dusk.stronghold_slime_spawn_egg": "Stronghold Slime Spawn Egg",
   "entity.twilight_dusk.goblin_druid": "Goblin Druid",
-  "item.twilight_dusk.goblin_druid_spawn_egg": "Goblin Druid Spawn Egg"
+  "item.twilight_dusk.goblin_druid_spawn_egg": "Goblin Druid Spawn Egg",
+  "item.twilight_dusk.knight_arrow": "Knight Arrow",
+  "item.twilight_dusk.phantom_knight_arrow": "Phantom Knight Arrow",
+  "entity.twilight_dusk.knight_arrow": "Knight Arrow",
+  "entity.twilight_dusk.phantom_knight_arrow": "Phantom Knight Arrow",
+  "entity.twilight_dusk.burst_bolt": "Burst Bolt"
 }
