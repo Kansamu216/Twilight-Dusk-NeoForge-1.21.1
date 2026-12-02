@@ -5,20 +5,24 @@
   "compatibilityLevel": "JAVA_21",
   "refmap": "twilight_dusk.refmap.json",
   "mixins": [
+    "IceBlockMixin",
     "KnightArrowArmorMixin",
     "KnightArrowEnchantmentMixin",
     "KnightArrowPlayerArmorMixin",
     "PhantomArrowGravityMixin",
     "SpearAttackMixin",
     "SpearKnockbackMixin",
-    "SpearSwingDurationMixin"
+    "SpearSwingDurationMixin",
+    "TowerSpiritPrecisePositionMixin"
   ],
   "client": [
     "MinecraftSpearAttackMixin",
+    "SpearChargeArmMixin",
     "SpearHandRenderMixin",
     "SpearPickMixin",
     "SpearSwingAnimationMixin",
-    "SpearThirdPersonItemMixin"
+    "SpearThirdPersonItemMixin",
+    "TowerSpiritCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1
