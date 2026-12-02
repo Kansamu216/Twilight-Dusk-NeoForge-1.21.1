@@ -18,7 +18,6 @@ public final class ModCreativeTabs {
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.PHANTOM_INGOT.get());
                         output.accept(ModItems.PHANTOM_ARMOR_PLATE.get());
-                        output.accept(ModItems.MAZE_GEL.get());
                         output.accept(ModItems.EXTREME_COLD_ICE_BONES.get());
                         output.accept(ModItems.RUSTED_IRON_SHEET.get());
                         output.accept(ModItems.AURORA_ICE_HEART.get());

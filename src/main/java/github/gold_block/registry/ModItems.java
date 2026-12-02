@@ -16,7 +16,6 @@ public final class ModItems {
 
     public static final DeferredItem<Item> PHANTOM_INGOT = ITEMS.registerSimpleItem("phantom_ingot");
     public static final DeferredItem<Item> PHANTOM_ARMOR_PLATE = ITEMS.registerSimpleItem("phantom_armor_plate");
-    public static final DeferredItem<Item> MAZE_GEL = ITEMS.registerSimpleItem("maze_gel");
     public static final DeferredItem<Item> EXTREME_COLD_ICE_BONES = ITEMS.registerSimpleItem("extreme_cold_ice_bones");
     public static final DeferredItem<Item> RUSTED_IRON_SHEET = ITEMS.registerSimpleItem("rusted_iron_sheet");
     public static final DeferredItem<Item> AURORA_ICE_HEART = ITEMS.registerSimpleItem("aurora_ice_heart");
