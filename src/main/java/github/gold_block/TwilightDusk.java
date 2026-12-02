@@ -16,6 +16,7 @@ import github.gold_block.registry.ModEntities;
 import github.gold_block.registry.ModSpiritRecipes;
 import github.gold_block.compat.CuriosCompat;
 import github.gold_block.event.ModEntityEvents;
+import github.gold_block.network.TDNetwork;
 
 @Mod(TwilightDusk.MODID)
 public final class TwilightDusk {
@@ -34,6 +35,7 @@ public final class TwilightDusk {
         ModEffects.MOB_EFFECTS.register(modEventBus);
         ModSpiritRecipes.SERIALIZERS.register(modEventBus);
         modEventBus.addListener(CuriosCompat::registerCapabilities);
+        modEventBus.addListener(TDNetwork::register);
         ModEntities.ENTITY_TYPES.register(modEventBus);
         ModEntityEvents.register(modEventBus);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON, Config.SPEC);
