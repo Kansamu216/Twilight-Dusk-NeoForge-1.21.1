@@ -10,7 +10,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 /** 幻影骑士装备，材质由注册处传入。 */
 public class PhantomAxeItem extends AxeItem implements PhantomEnchantRestriction {
-    public PhantomAxeItem(Tier tier, int damage, float speed, Properties properties) {
+    public PhantomAxeItem(Tier tier, float damage, float speed, Properties properties) {
         super(tier, properties.attributes(AxeItem.createAttributes(tier, damage, speed)));
     }
 

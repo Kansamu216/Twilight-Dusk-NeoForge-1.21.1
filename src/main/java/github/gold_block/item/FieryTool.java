@@ -25,7 +25,7 @@ public interface FieryTool {
 
     static void burn(LivingEntity target) {
         if (!target.level().isClientSide() && !target.fireImmune()) {
-            target.setSecondsOnFire(BURN_SECONDS);
+            target.igniteForSeconds(BURN_SECONDS);
         }
     }
 
