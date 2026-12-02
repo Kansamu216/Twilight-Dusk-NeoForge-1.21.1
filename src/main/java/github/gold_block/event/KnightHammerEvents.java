@@ -16,7 +16,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -55,12 +54,11 @@ public final class KnightHammerEvents {
             if (!player.getMainHandItem().is(ModItems.KNIGHT_HAMMER.get())) {
                 return;
             }
-            boolean critical = event.getResult() == Event.Result.ALLOW
-                    || event.getResult() == Event.Result.DEFAULT && event.isVanillaCritical();
+            boolean critical = event.isCriticalHit();
             float charge = player.getAttackStrengthScale(0.5F);
             ATTACKS.put(player, new Attack(event.getTarget(), player.level().getGameTime(),
                     Mth.clamp(player.fallDistance - FALL_THRESHOLD, 0.0F, MAX_HEIGHT_BONUS), critical,
-                    (0.2F + charge * charge * 0.8F) * (critical ? event.getDamageModifier() : 1.0F)));
+                    (0.2F + charge * charge * 0.8F) * (critical ? event.getDamageMultiplier() : 1.0F)));
         });
     }
 
