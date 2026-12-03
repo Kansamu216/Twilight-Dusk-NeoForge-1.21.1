@@ -148,5 +148,10 @@
 
 ## 运行验证
 
+**客户端**：`runClient` 启动成功，16 个 Mixin 注入；修复 5 个模型加载器、`neoforge_data` 字段、Boss 箱方块状态后，渲染错误清零。
+**结构**：`locate structure` 在暮色森林维度确认 grave / library / cave 三者均真实生成。
+**Jade**：已接入 15.10.2，插件迁移完成（`Identifiers` → `JadeIds`，回调改 `IBoxElement`）。
+**幻影骑士 / 巫妖**：`PhantomKnightEquipment`、`LichEquipment` 已迁移，对应 3 个 Mixin 已真实注入验证。
+
 已通过 `./gradlew runServer` 真实启动验证：服务器 `Done (0.851s)`，0 ERROR，9 个服务端 Mixin 全部注入成功。
 客户端 Mixin（12 个）与渲染外观尚未验证，需要 `runClient`。

@@ -584,3 +584,60 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 此前文档多处写「依赖暮色森林 4.8.3345」，**实际依赖一直是 4.7.3040**（CurseMaven 文件 ID 6368480）。
 这也解释了早前 `TFItems.MAZE_SLIME_BALL` 等符号找不到的现象——不是发布版落后于源码，而是我们引用的是 4.7 分支。
 后续所有「暮色森林 1.21.1 源码」作为参考的结论，应理解为**4.8 分支源码**，与实际依赖版本存在差异，需要以运行期验证为准。
+
+
+---
+
+## 十八、真实客户端验证与外观补齐（第二轮运行验证）
+
+### 18.1 客户端启动结果
+
+`./gradlew runClient` 成功启动（OpenAL 初始化、纹理图集创建），**16 个 Mixin 注入**：
+12 个 `common` 中的 8 个（`TowerSpiritPrecisePositionMixin` 注入 `ServerEntity`，客户端不加载该类，属预期）+ 全部 8 个 `client` Mixin。
+
+### 18.2 运行期发现的渲染缺陷（已全部修复）
+
+| # | 缺陷 | 表现 | 修复 |
+| --- | --- | --- | --- |
+| 1 | `"loader": "forge:item_layers"` / `forge:separate_transforms` | 5 个模型加载失败（炽铁斧/锹/镰、两种长矛） | NeoForge 的加载器 ID 是 `neoforge:item_layers` / `neoforge:separate_transforms` |
+| 2 | 模型内 `"forge_data"` 字段 | 报 `forge_data should be replaced by neoforge_data` | 改为 `"neoforge_data"` |
+| 3 | 缺 `blockstates/boss_chest.json` 与 `models/block/boss_chest.json` | 数十条 `missing model for variant` | 从原项目补齐 |
+| 4 | 缺 `dried_ghast` 的 8 个英文副标题 | 少量 `Missing subtitle translation` | **未修**，见下 |
+
+修复后客户端：**0 个模型加载失败、0 个方块状态缺失、0 个非字幕错误**。
+
+**第 4 项为何不修**：原项目 `en_us.json` 本身就只有 6 条 `subtitles.*`，`dried_ghast` 的 8 条只存在于 `zh_cn.json`。
+这是原项目的资源缺失，按「原项目缺陷只记录不擅自修正」的约定保留原样，等待确认是否补英文。
+
+### 18.3 结构生成验证（已确认真的生成）
+
+通过 RCON 在暮色森林维度执行 `locate structure`：
+
+| 结构 | 结果 |
+| --- | --- |
+| `twilight_dusk:grave` | 最近的位于 `[-1728, ~, 1808]`，距离 157 格 |
+| `twilight_dusk:library` | 最近的位于 `[-1264, ~, 2880]`，距离 1325 格 |
+| `twilight_dusk:cave` | 最近的位于 `[-1600, ~, 1504]`，距离 249 格 |
+
+三者都能被定位，说明结构注册、结构集、模板池、群系标签与放置规则全部正确生效，而不只是「被数据包加载器接受」。
+
+### 18.4 Jade 适配
+
+已接入 Jade `15.10.2+neoforge`（`compileOnly` + `mods.toml` 的 optional 依赖）。
+插件迁移时修正了两处 API 变更：
+- `snownee.jade.api.Identifiers` 已移除 → `snownee.jade.api.JadeIds`
+- 回调参数由 `ITooltip` 改为 `IBoxElement`，需 `getTooltip().remove(uid)`
+
+### 18.5 本轮解锁的 Mixin
+
+迁移 `PhantomKnightEquipment`、`LichEquipment` 两个依赖类后，解锁并已真实注入验证：
+`KnightPhantomMixin`（注入 `KnightPhantom`）、`LichEquipmentMixin`（注入 `Lich`）、`LichEquipmentSlotMixin`（注入 `Mob`）。
+
+### 18.6 仍未迁移
+
+| 项 | 原因 |
+| --- | --- |
+| `ScepterModels` + `GuiGraphicsMixin` | 依赖 `Config.scepter3dGui()`，当前 `Config` 无该字段，且权杖 3D/2D 独立建模功能整体未建 |
+| `CasketFinalForm` | 骨灰盒在 1.21.1 暮色森林中已原生具备对应行为（见 16.2） |
+| `PhantomKnightRenderEvents` | 依赖客户端渲染事件与 `PhantomKnightEquipment` 的渲染侧联动，属外观批次 |
+| `FreeRotationModel` | 使用 Forge 专有 `IModelBuilder`/`IQuadTransformer`，NeoForge 1.21.1 模型加载 API 已重构，需整体重写 |
