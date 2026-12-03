@@ -21,6 +21,7 @@
   "client": [
     "MinecraftSpearAttackMixin",
     "SpearChargeArmMixin",
+    "SpearChargeMovementMixin",
     "SpearHandRenderMixin",
     "SpearKineticHitMixin",
     "SpearPickMixin",

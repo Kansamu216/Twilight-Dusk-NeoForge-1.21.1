@@ -3,7 +3,7 @@
   "conditions": [
     {
       "condition": "neoforge:loot_table_id",
-      "loot_table_id": "twilightforest:chests/darktower_cache"
+      "loot_table_id": "twilightforest:darktower_cache"
     },
     {
       "condition": "minecraft:random_chance",

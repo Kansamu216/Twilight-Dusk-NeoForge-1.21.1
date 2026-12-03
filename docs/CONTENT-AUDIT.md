@@ -717,3 +717,36 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 调研子代理曾擅自把 `grave.json` 的 `salt` 从 `73491001` 改成 `73491000`。
 经与原项目 `structure_set/*.json` 比对，我们的 73491003 / 73491001 / 73491002 与原项目**完全一致**，
 改数据属于掩盖问题而非修复，已拒绝采纳，仅保留代码改动。
+
+
+---
+
+## 二十一、全库审查修复记录
+
+本轮静态审查发现并修复：
+
+| 问题 | 修复 |
+|---|---|
+| `PhantomArrowGravityMixin` 在 `tick` 的 `ordinal=0` 实际改到水平距离而非重力 | 改为包装 `AbstractArrow#getDefaultGravity()` 返回值，幻影箭重力 ×0.5 |
+| `SpearChargeMovementMixin` 缺失 | 补回 client Mixin：蓄力时保留移动输入、允许冲刺、按条件主动起冲刺 |
+| 幻影剑 `pendingBonus` 无消费方，整张 MedalEvents 缺失 | 补回 `MedalEvents`：骑士/炽焰/极寒勋章攻防效果、霜冻转换、幻影剑魔法加成 |
+| 镰刀 `CURRENT_ATTACK` 没有清理 | 增加 `ServerTickEvent.Post` 清理，避免后续伤害继承旧攻击上下文 |
+| 魔法剑/极寒镐修复事件缺失 | 补回 NeoForge `AnvilUpdateEvent` 版本，使用 1.21.1 数据组件命名 API |
+| 21.1.1 配方模型的 4 个长矛子模型缺失 | 补 `*_inventory.json` 与 `*_in_hand.json` |
+| 4 条暮色森林战利品表路径仍是旧 `chests/` 前缀 | 改为 4.7.3040 实际路径 `twilightforest:darktower_*` |
+| Boss 箱、实体语言与失水高塔乐魂字幕缺失 | 已补齐对应英文键 |
+| Curios 勋章槽图标资源缺失 | 改用 Curios 自带 `empty_curio_slot` 图标，避免紫黑贴图 |
+| 青蛙生成蛋模型忽略 SpawnEggItem 双颜色 | 改用 `minecraft:item/template_spawn_egg` |
+
+### 21.1 仍未修复的审查项
+
+- `PlayerEvents` 死亡保留标签逻辑尚未迁移，`kept_on_death` 标签目前为空。属于功能缺失，待下一批补
+- `GoblinDruid` 显式 SpawnPlacement 尚未补，当前无对应 biome spawn JSON，影响待运行期确认
+- Curios 9.5.1 的废弃属性回调是否仍被内部读取，需客户端佩戴勋章观察属性值
+- Lootr filler 是否在真实 Boss 开箱时调用，需击杀 Boss 实测
+- 长矛冲锋、战锤暴击、附魔穿透、幻影箭半重力中，除箭护甲穿透外仍需真人操作验证
+- `FreeRotationModel`、权杖 3D 特殊显示、CasketFinalForm 等整块功能仍跳过
+
+### 21.2 静态审查中确认正常的范围
+
+注册、网络 payload、Lootr API 继承点、Curios/Jade API 签名、20 个已注册 Mixin 的目标描述符、结构数据闭包、配方与模型加载器均通过 21.1.209 / 实际依赖 jar 核对。

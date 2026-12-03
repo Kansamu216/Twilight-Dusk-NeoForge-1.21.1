@@ -21,6 +21,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * 炽铁镰刀横扫与触及加成。
@@ -60,6 +61,12 @@ public final class ScytheSweepEvents {
     @SubscribeEvent
     public static void onAttackEntity(AttackEntityEvent event) {
         EventGuard.run(() -> beginAttack(event.getEntity(), event.getTarget()));
+    }
+
+    /** 清理当前 tick 后的攻击上下文，避免后续非横扫伤害继承旧主目标。 */
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        CURRENT_ATTACK.remove();
     }
 
     /** 为手持炽铁镰刀的玩家在主手附加实体触及加成（对齐原 getDefaultAttributeModifiers）。 */

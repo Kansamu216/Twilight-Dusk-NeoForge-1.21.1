@@ -5,6 +5,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.level.biome.Biome;
 
 /**
  * 模组自定义标签。
@@ -16,6 +17,10 @@ public final class ModTags {
 
     public static final TagKey<DamageType> MAGIC = TagKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(TwilightDusk.MODID, "magic"));
+
+    public static final TagKey<DamageType> FREEZING = TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(TwilightDusk.MODID, "freezing"));
+    public static final TagKey<Biome> COLD_BIOMES = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("minecraft", "is_cold"));
+    public static final TagKey<Biome> HOT_BIOMES = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("minecraft", "is_hot"));
 
     private ModTags() {
     }

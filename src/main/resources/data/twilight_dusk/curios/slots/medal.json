@@ -1,7 +1,7 @@
 {
   "order": 205,
   "size": 1,
-  "icon": "twilight_dusk:slot/medal_slot",
+  "icon": "curios:slot/empty_curio_slot",
   "validators": [
     "curios:tag"
   ]

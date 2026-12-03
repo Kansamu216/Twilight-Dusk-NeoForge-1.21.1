@@ -74,5 +74,22 @@
   "tooltip.twilight_dusk.knight_hammer.desc": "§5- Critical hits deal §62§5 physical damage and stun for §62§5 seconds in a cylinder §65§5 blocks across and §61§5 block tall\n§5- Beyond §63§5 blocks fallen, each extra block adds §61§5 attack damage (up to §66§5) and §60.5§5 area damage (up to §63§5)\n§5- Cannot receive Sweeping Edge",
   "item.twilight_dusk.knight_spear": "Knight Spear",
   "item.twilight_dusk.phantom_knight_spear": "Phantom Knight Spear",
-  "tooltip.twilight_dusk.fiery_scythe.desc": "§5- Ignites the target for §615§5 seconds on hit\n§5- Auto-smelts mined drops\n§5- Wider sweep range and longer entity reach\n§5- Raises sweep damage to §690%"
+  "tooltip.twilight_dusk.fiery_scythe.desc": "§5- Ignites the target for §615§5 seconds on hit\n§5- Auto-smelts mined drops\n§5- Wider sweep range and longer entity reach\n§5- Raises sweep damage to §690%",
+  "subtitles.twilight_dusk.block.dried_ghast.ambient": "Dried Ghast murmurs",
+  "subtitles.twilight_dusk.block.dried_ghast.ambient_water": "Dried Ghast murmurs underwater",
+  "subtitles.twilight_dusk.block.dried_ghast.break": "Dried Ghast breaks",
+  "subtitles.twilight_dusk.block.dried_ghast.fall": "Dried Ghast lands",
+  "subtitles.twilight_dusk.block.dried_ghast.place": "Dried Ghast placed",
+  "subtitles.twilight_dusk.block.dried_ghast.place_in_water": "Dried Ghast placed in water",
+  "subtitles.twilight_dusk.block.dried_ghast.step": "Dried Ghast steps",
+  "subtitles.twilight_dusk.block.dried_ghast.transition": "Dried Ghast changes stage",
+  "entity.twilight_dusk.dusk_frog": "Dusk Frog",
+  "entity.twilight_dusk.dusk_tadpole": "Dusk Tadpole",
+  "entity.twilight_dusk.small_black_carp": "Small Black Carp",
+  "entity.twilight_dusk.glow_cod": "Glow Cod",
+  "entity.twilight_dusk.jellyfish": "Jellyfish",
+  "entity.twilight_dusk.sunset_elf": "Sunset Elf",
+  "entity.twilight_dusk.loyal_abai": "Loyal Abai",
+  "block.twilight_dusk.boss_chest": "Boss Chest",
+  "item.twilight_dusk.boss_chest": "Boss Chest"
 }
