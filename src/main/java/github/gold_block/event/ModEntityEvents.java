@@ -71,6 +71,9 @@ public final class ModEntityEvents {
         event.register(ModEntities.SUNSET_ELF.get(), SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SunsetElf::checkSunsetElfSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(ModEntities.GOBLIN_DRUID.get(), SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, GoblinDruid::checkDruidSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     /** 水中生成判定，供湖鱼与水母复用。 */

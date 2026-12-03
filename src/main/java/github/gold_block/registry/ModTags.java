@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.item.Item;
 
 /**
  * 模组自定义标签。
@@ -14,6 +15,8 @@ import net.minecraft.world.level.biome.Biome;
  * 用于识别「魔法伤害类型」，供魅惑剑减伤判定使用。</p>
  */
 public final class ModTags {
+
+    public static final TagKey<Item> KEPT_ON_DEATH = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(TwilightDusk.MODID, "kept_on_death"));
 
     public static final TagKey<DamageType> MAGIC = TagKey.create(Registries.DAMAGE_TYPE,
             ResourceLocation.fromNamespaceAndPath(TwilightDusk.MODID, "magic"));
