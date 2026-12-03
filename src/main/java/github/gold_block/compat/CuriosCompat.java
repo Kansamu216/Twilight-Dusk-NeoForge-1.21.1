@@ -58,38 +58,13 @@ public final class CuriosCompat {
         }
 
         /**
-         * 属性加成。
+         * 属性加成不在此处提供。
          *
-         * <p>Curios 9.x 已把推荐入口改为 {@code getDefaultCurioAttributeModifiers()}，
-         * 但该方法依赖的 {@code CurioAttributeModifiers.Entry} 构造方式尚无法在离线环境确认，
-         * 因此暂时沿用仍可用的 {@code getAttributeModifiers}，待确认新 API 后再切换。</p>
-         */
-        @Override
-        @SuppressWarnings("deprecation")
-        public Multimap<Holder<Attribute>, AttributeModifier> getAttributeModifiers(SlotContext slotContext,
-                                                                                  UUID uuid) {
-            Multimap<Holder<Attribute>, AttributeModifier> map = HashMultimap.create();
-            add(map, uuid, Attributes.ARMOR, "armor", 1.0D);
-            add(map, uuid, Attributes.ARMOR_TOUGHNESS, "toughness", 0.5D);
-            Item item = this.stack.getItem();
-            if (item == ModItems.BLAZING_MEDAL.get()) {
-                add(map, uuid, Attributes.ARMOR, "blazing_armor", 0.5D);
-                add(map, uuid, Attributes.ARMOR_TOUGHNESS, "blazing_toughness", 0.5D);
-                add(map, uuid, Attributes.ATTACK_DAMAGE, "damage", 2.0D);
-            } else if (item == ModItems.FRIGID_MEDAL.get()) {
-                add(map, uuid, Attributes.ARMOR, "frigid_armor", 0.5D);
-                add(map, uuid, Attributes.ARMOR_TOUGHNESS, "frigid_toughness", 0.5D);
-            } else if (item == ModItems.KNIGHT_MEDAL.get()) {
-                add(map, uuid, Attributes.ARMOR, "knight_armor", 2.0D);
-                add(map, uuid, Attributes.ARMOR_TOUGHNESS, "knight_toughness", 1.5D);
-                add(map, uuid, Attributes.ATTACK_DAMAGE, "damage", 2.0D);
-            } else if (item == ModItems.TWILIGHT_MEDAL.get()) {
-                add(map, uuid, Attributes.MAX_HEALTH, "health", 2.0D);
-            }
-            return map;
-        }
-
-        @Override
+         * <p>Curios 9.5.1 已改为只读取物品上的
+         * {@code CuriosRegistry.CURIO_ATTRIBUTE_MODIFIERS} 数据组件，
+         * {@code ICurio#getAttributeModifiers} 的默认实现是空表、不会被调用。
+         * 勋章属性因此写在 {@code MedalAttributes} 并在注册时挂到物品组件上。</p>
+         */        @Override
         public void curioTick(SlotContext slotContext) {
             if (this.stack.getItem() != ModItems.TWILIGHT_MEDAL.get()) {
                 return;

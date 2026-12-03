@@ -7,6 +7,7 @@ import github.gold_block.item.TimeWatchItem;
 import github.gold_block.item.medal.BlazingMedalItem;
 import github.gold_block.item.medal.FrigidMedalItem;
 import github.gold_block.item.medal.KnightMedalItem;
+import github.gold_block.item.medal.MedalAttributes;
 import github.gold_block.item.medal.MedalItem;
 import github.gold_block.item.medal.TwilightMedalItem;
 import github.gold_block.item.FieryAxeItem;
@@ -33,6 +34,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.Rarity;
+import top.theillusivec4.curios.common.CuriosRegistry;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -78,15 +80,15 @@ public final class ModItems {
                     new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final DeferredItem<Item> MEDAL = ITEMS.register("medal",
-            () -> new MedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new MedalItem(medalProperties(MedalKind.MEDAL)));
     public static final DeferredItem<Item> TWILIGHT_MEDAL = ITEMS.register("twilight_medal",
-            () -> new TwilightMedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new TwilightMedalItem(medalProperties(MedalKind.TWILIGHT)));
     public static final DeferredItem<Item> FRIGID_MEDAL = ITEMS.register("frigid_medal",
-            () -> new FrigidMedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new FrigidMedalItem(medalProperties(MedalKind.FRIGID)));
     public static final DeferredItem<Item> BLAZING_MEDAL = ITEMS.register("blazing_medal",
-            () -> new BlazingMedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new BlazingMedalItem(medalProperties(MedalKind.BLAZING)));
     public static final DeferredItem<Item> KNIGHT_MEDAL = ITEMS.register("knight_medal",
-            () -> new KnightMedalItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
+            () -> new KnightMedalItem(medalProperties(MedalKind.KNIGHT)));
     public static final DeferredItem<Item> TIME_WATCH = ITEMS.register("time_watch",
             () -> new TimeWatchItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
@@ -149,4 +151,13 @@ public final class ModItems {
 
     private ModItems() {
     }
+
+    /** 勋章属性写在 Curios 数据组件里，Curios 9.5.1 只读组件、不再调用 ICurio 两参方法。 */
+    private static Item.Properties medalProperties(MedalKind kind) {
+        return new Item.Properties().rarity(Rarity.UNCOMMON)
+                .component(CuriosRegistry.CURIO_ATTRIBUTE_MODIFIERS.get(), MedalAttributes.forKind(kind));
+    }
+
+    /** 勋章种类，用于在注册前生成对应的属性组件。 */
+    public enum MedalKind { MEDAL, TWILIGHT, FRIGID, BLAZING, KNIGHT }
 }
