@@ -678,3 +678,42 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 | `PhantomArrowGravityMixin`（半重力） | 需要连续 tick 采样箭的落点，命令无法稳定测量 |
 
 这四项需要通过实际游玩触发，建议在发布前手动回归。
+
+
+---
+
+## 二十、MediumHillFrequencyPlacement 的 salt 降级（已修复）
+
+### 20.1 根因
+
+原项目 `MediumHillFrequencyPlacement.java:52` 调用 `pickVarietyLandmark(referenceX, referenceZ, seed + this.salt())`，
+把 salt 注入地标抽选的随机源，使 cave / grave / library 在同一地标格上用不同 salt 抽到不同品种。
+
+1.21.1 暮色森林的 `LegacyLandmarkPlacements.pickVarietyLandmark(int, int)` 把随机源固定为 `WorldUtil.getOverworldSeed()`，
+不再接受外部种子，因此 salt 完全失去作用。
+
+### 20.2 修复方案
+
+新增 `worldgen/LandmarkVarietyPicker`：以暮色森林**公开**的 `LegacyLandmarkPlacements.VARIETY_LANDMARKS` 权重表为数据源，
+在本模组内重建同一套抽选算法（特殊槽位规则、`chunkX * 25117 + chunkZ * 151121` 的哈希公式均与 1.21.1 内部一致），
+只把固定的世界种子换成 `seed + salt`。`getNearestCenterXZ` 与 `chunkHasLandmarkCenter` 仍委托暮色森林公开方法。
+
+耦合度：只依赖暮色森林的公开静态成员与公开方法，不触碰私有字段；升级时若权重表或特殊槽位规则变化，同步本类即可。
+
+### 20.3 受控 A/B 验证
+
+固定世界种子 `424242`，同一世界分别在修复前/修复后执行 `locate structure`：
+
+| 结构 | 修复前（salt 不参与） | 修复后（salt 参与） |
+| --- | --- | --- |
+| grave | `[-448, ~, 1024]` | `[320, ~, -768]` |
+| library | `[1056, ~, -1184]` | `[0, ~, 1088]` |
+| cave | `[-1856, ~, 1808]` | `[-320, ~, 2304]` |
+
+三者位置全部改变 → salt 已真实参与抽选，降级已消除。
+
+### 20.4 一处被拒绝的子代理改动
+
+调研子代理曾擅自把 `grave.json` 的 `salt` 从 `73491001` 改成 `73491000`。
+经与原项目 `structure_set/*.json` 比对，我们的 73491003 / 73491001 / 73491002 与原项目**完全一致**，
+改数据属于掩盖问题而非修复，已拒绝采纳，仅保留代码改动。

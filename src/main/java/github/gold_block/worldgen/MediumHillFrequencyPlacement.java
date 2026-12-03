@@ -14,7 +14,6 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import twilightforest.init.TFStructures;
-import twilightforest.util.landmarks.LegacyLandmarkPlacements;
 
 import java.util.Optional;
 
@@ -27,9 +26,9 @@ import java.util.Optional;
  *       {@link RandomSpreadStructurePlacement} 的全部父类字段，否则结构集 JSON 反序列化会失败。</li>
  *   <li>{@code twilightforest.init.TFLandmark} 在 1.21.1 已不存在，改以
  *       {@link TFStructures#HOLLOW_HILL_MEDIUM} 的 {@link net.minecraft.resources.ResourceKey} 判定。</li>
- *   <li>{@code LegacyLandmarkPlacements} 由 {@code twilightforest.util} 迁到
- *       {@code twilightforest.util.landmarks}；{@code pickVarietyLandmark} 只剩 (chunkX, chunkZ)
- *       两个参数，不再接受外部注入的种子，返回 {@link net.minecraft.resources.ResourceKey}。</li>
+ *   <li>1.21.1 的 {@code LegacyLandmarkPlacements#pickVarietyLandmark(int, int)} 内固定使用
+ *       {@code WorldUtil.getOverworldSeed()}，不再接受外部种子。为恢复「不同结构以不同 salt 抽不同地标」，
+ *       抽选逻辑改由本模组 {@link LandmarkVarietyPicker} 承担，它复用暮色森林公开的权重表但接受注入种子。</li>
  * </ul>
  */
 public class MediumHillFrequencyPlacement extends RandomSpreadStructurePlacement {
@@ -62,10 +61,20 @@ public class MediumHillFrequencyPlacement extends RandomSpreadStructurePlacement
         this.offsetZ = offsetZ;
     }
 
-    /** 按网格区域返回唯一候选点，供结构定位命令搜索。 */
+    /**
+     * 返回某个搜索格（{@code chunkX/chunkZ}）内、若本结构命中则该结构的候选 chunk。
+     *
+     * <p>父类契约（{@code RandomSpreadStructurePlacement#getPotentialStructureChunk}）要求对<b>同一搜索格</b>
+     * 恒定返回同一位置，并且 {@code isPlacementChunk} 只在 {@code chunk == 返回位置} 时成立。
+     * 因此这里以搜索格为地标格，返回唯一的候选点；而「是否真的命中」交由
+     * {@link #isSelectedChunk(long, int, int)} 依据 salt 抽选判定。</p>
+     *
+     * <p>salt 的体现：候选点 = 地标中心 + 偏移(由 salt 派生)，不同 salt 的结构落在不同格，
+     * 再叠加各自 salt 的地标抽选，三者自然使用互不相同的随机结果。</p>
+     */
     @Override
     public ChunkPos getPotentialStructureChunk(long seed, int chunkX, int chunkZ) {
-        BlockPos center = LegacyLandmarkPlacements.getNearestCenterXZ(
+        BlockPos center = LandmarkVarietyPicker.getNearestCenterXZ(
                 Math.floorDiv(chunkX, 16) * 16, Math.floorDiv(chunkZ, 16) * 16);
         return new ChunkPos((center.getX() >> 4) + this.offsetX, (center.getZ() >> 4) + this.offsetZ);
     }
@@ -76,16 +85,17 @@ public class MediumHillFrequencyPlacement extends RandomSpreadStructurePlacement
     }
 
     /**
-     * 各结构按平移后的参考坐标独立判断是否命中地标中心。
-     * <p>注意：1.21.1 的 {@code pickVarietyLandmark} 不再接受注入种子，salt 无法参与本次抽选，
-     * 因此原本「不同结构以不同 salt 抽到不同地标」的效果无法保留，所有结构共享同一世界种子抽选结果。
-     * 平移量仍生效，用于把不同结构错开到不同格子。</p>
+     * 各结构以「世界种子 + salt」为随机源独立判断是否命中中型矿山的候选地标。
+     * <p>恢复原项目语义：salt 注入地标抽选，使 cave / grave / library 在同一地标格上用不同 salt
+     * 抽到不同结果。具体：{@link LandmarkVarietyPicker#pickVarietyLandmark(int, int, long)} 用
+     * {@code seed + salt} 作为随机源，与 1.21.1 暮色森林内部公式 {@code seed + chunkX*25117 + chunkZ*151121}
+     * 的种子部分一致，仅替换了固定的世界种子，因此保留原生权重分布，同时让 salt 生效。</p>
      */
     public boolean isSelectedChunk(long seed, int chunkX, int chunkZ) {
         int referenceX = chunkX - this.offsetX;
         int referenceZ = chunkZ - this.offsetZ;
-        return LegacyLandmarkPlacements.chunkHasLandmarkCenter(referenceX, referenceZ)
-                && LegacyLandmarkPlacements.pickVarietyLandmark(referenceX, referenceZ)
+        return LandmarkVarietyPicker.chunkHasLandmarkCenter(referenceX, referenceZ)
+                && LandmarkVarietyPicker.pickVarietyLandmark(referenceX, referenceZ, seed + this.salt())
                 == TFStructures.HOLLOW_HILL_MEDIUM;
     }
 
