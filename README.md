@@ -96,7 +96,7 @@
 - `dusk_frog` 的自定义 Brain 变种和部分 Twilight Forest 生物群系判定仍未完整迁移
 - `ServerAdvancementManagerMixin`、`WeatherFixEvents`、`ConfigReloadEvents` 等外围功能仍未完整迁移
 - 幻影装备禁止消失诅咒和绑定诅咒的精确限制尚未恢复
-- 眩晕效果专用图标和部分动画纹理元数据仍缺少美术资源
+- 部分动画纹理元数据仍缺少（`.png.mcmeta`），眩晕效果图标已补回
 - 地标抽选逻辑在本模组中重建，升级 Twilight Forest 时需要同步权重表和特殊槽位规则
 
 详细审计、验证证据和剩余风险见：
