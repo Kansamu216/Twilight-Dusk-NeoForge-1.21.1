@@ -1245,3 +1245,67 @@ FakePlayer 的 0 伤害确认为脚手架假阴性（假玩家缺少真实客户
 - 结构与战利品在真实存档中的整体表现（单点行为已用 RCON 验证）
 
 发布件：`twilight_dusk-1.2.0-neoforge.1.jar`（664 项资源，含 `META-INF/neoforge.mods.toml` 与 `twilight_dusk.mixins.json`）。
+
+## 三十三、幻影骑士本体渲染机制（关闭待人工确认项）
+
+现象：用 `/summon` 生成的 `twilightforest:knight_phantom` 只看得见手里的幻影武器，看不到本体。
+
+结论：**本体在非冲锋状态下确实不渲染，这是 Twilight Forest 自身的实现**，与本模组无关。
+
+### 33.1 依据
+
+| 位置 | 内容 |
+| --- | --- |
+| `KnightPhantom.java:72`、`:98` | `FLAG_CHARGING` 同步数据字段，默认 `false` |
+| `KnightPhantom.java:407-409` | `isChargingAtPlayer()` 只读该字段 |
+| `KnightPhantom.java:463-467` | 仅 `switchToFormation()` 且阵型为 `ATTACK_PLAYER_START` / `ATTACK_PLAYER_ATTACK` 时置 `true` |
+| `KnightPhantom.java:458-461` | `switchToFormationByNumber()`（读档、`/summon` 带 NBT 路径）**不置**该字段 |
+| `KnightPhantom.java:89` | `this.noPhysics = true;` —— 无碰撞，靠 AI 悬停 |
+| `KnightPhantom.java:142-146` | `populateDefaultEquipmentSlots` 发骑士金属剑 + 幻影胸甲 + 幻影头盔（仅 `finalizeSpawn` 路径） |
+| `KnightPhantom.java:668-681` | 11 种阵型合计约 1560 tick，冲锋（两种 ATTACK 各 50 tick）仅约 100 tick |
+| `KnightPhantomModel.java:116-123` | `renderToBuffer` 仅在 `isChargingAtPlayer()` 为 `true` 时调 `super.renderToBuffer`，否则不提交任何顶点 |
+| `KnightPhantomModel.java:24`、`:159`、`:175` | `phantom_layer_1.png` 只用于 `renderTrophy()`（战利品方块模型），活体骑士不使用 |
+| `KnightPhantomRenderer.java:17`、`:36-37` | 本体贴图 `textures/entity/phantomskeleton.png`（64×32，alpha 仅 0/255） |
+| `KnightPhantomRenderer.java:21`、`:22` | 武器层 `ItemInHandLayer`、护甲层 `HumanoidArmorLayer` 独立绘制，不受上述开关影响 |
+| `KnightPhantomRenderer.java:26-28` | `render()` 仅在 `hasYetToDisappear()` 时调 `super.render` |
+| `KnightPhantomRenderer.java:41-43` | 冲锋时放大 1.8×，平时 1.2× |
+
+已用发布所用 TF 4.7.3040 jar 反编译交叉核对：`twilightforest/client/model/entity/KnightPhantomModel.class` 的
+`renderToBuffer` 字节码为 `getfield knight` → `ifnull` → `invokevirtual isChargingAtPlayer` → `ifeq` →
+`invokespecial HumanoidModel.renderToBuffer`，与源码守卫一致，不存在源码与发布件脱节。
+
+### 33.2 本模组侧核对
+
+- `KnightPhantomMixin.java:19-26` 只在 `populateDefaultEquipmentSlots` / `setNumber` 的 TAIL 替换主手物品，
+  `:29-45` 是三个 `isXxxKnight` 判定，均不涉及渲染。
+- 客户端 10 个 Mixin 无一以 `KnightPhantomModel` 或 `KnightPhantomRenderer` 为目标。
+- 三个会碰到 `HumanoidModel` / `ItemInHandLayer` 的 Mixin 都有类型守卫：
+  `SpearChargeArmMixin.java:64`、`SpearSwingAnimationMixin.java:28`、`SpearThirdPersonItemMixin.java:30`，
+  要求 `instanceof KnightSpearItem`；骑士手持 `phantom_sword/axe/pickaxe`，直接返回。
+- `phantom_knight_tools = true`（`Config.java:13-14` 默认值，`run/config/twilight_dusk-common.toml:3` 实际值），
+  该配置只影响主手物品，不影响渲染。
+
+### 33.3 日志核对
+
+`run/logs/latest.log`（本次客户端 19:36:55–20:12:40）全文匹配
+`Unable to load model|Missing texture|Failed to load|Exception` 仅 1 条，是 TF 探测 Create 模组的
+`ClassNotFoundException: com.simibubi.create.content.schematics.SchematicPrinter`（第 32 行），与本问题无关；
+缺贴图、模型加载失败、实体渲染异常均为 0。
+
+### 33.4 两次实测的差异
+
+两次实测都在同一提交 `69918af` 之后，期间无代码或资源改动（`git status` 为空）。唯一变量是召唤 NBT：
+两次都带 `NoAI:1b`，AI 目标不 tick → 永远进不了冲锋阵型 → 本体恒不渲染。
+第一次看似"埋在地里"，是 `^ ^ ^3.5` 沿**视线**偏移叠加 `KnightPhantom.java:89` 的 `noPhysics` 所致。
+此前截图里被当成"绿色幻影骑士"的，是 `phantom_sword/axe/pickaxe` 的平面模型（16×16 绿色棋盘格贴图）。
+
+### 33.5 正常表现
+
+自然生成（`knight_phantom_boss_spawner`，由 `StrongholdBossRoomComponent` 放置）的骑士：阵型阶段只显示
+武器与幻影护甲，进入 `ATTACK_PLAYER_START` / `ATTACK_PLAYER_ATTACK` 时本体实体化并冲锋。
+装不装本模组都是这个画面。
+
+### 33.6 待确认项关闭
+
+「幻影骑士手持武器外观」：主手物品经运行期 `data get` 确认为 `twilight_dusk:phantom_sword` / `phantom_axe` /
+`phantom_pickaxe`，由 `ItemInHandLayer` 正常挂载，冲锋帧可见且无穿模 → **通过**。

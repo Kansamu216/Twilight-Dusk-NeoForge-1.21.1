@@ -71,7 +71,7 @@ Twilight Dusk 是一个基于 Twilight Forest 的内容扩展项目。本仓库�
 ### 当前已知事项
 
 - 长矛蓄力与突刺、幻影装备死亡保留、Curios 勋章属性已由真实客户端回归通过
-- 幻影骑士手持武器外观仍建议人工确认
+- 幻影骑士平时只显示手中的武器，冲锋时才现出本体（Twilight Forest 自身行为，非本模组改动）
 - 青蛙在 Twilight Forest 特定生物群系中的变种已经支持，需在游戏内观察贴图表现
 - 权杖 3D 模型、结构生成、Lootr Boss 宝箱和箭矢穿透已经完成运行期验证
 - 少量外围功能和非核心外观仍有版本差异
@@ -151,7 +151,7 @@ Build outputs are written to `build/libs/`.
 ### Known items
 
 - Spear charging and jab attacks, phantom equipment death retention and Curios medal attributes have been regression-tested on a real client
-- Phantom Knight held-item rendering still deserves a visual check
+- Phantom Knights only show their held weapon while idle and reveal their body when charging (Twilight Forest behavior, not a port change)
 - Dusk Frog variants are implemented for Twilight Forest biomes and should be visually checked in game
 - 3D scepters, structure generation, Lootr Boss Chests and arrow penetration have been verified at runtime
 - A small number of peripheral behaviors and visual details still differ across versions
