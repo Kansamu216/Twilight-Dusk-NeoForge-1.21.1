@@ -641,3 +641,40 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 | `CasketFinalForm` | 骨灰盒在 1.21.1 暮色森林中已原生具备对应行为（见 16.2） |
 | `PhantomKnightRenderEvents` | 依赖客户端渲染事件与 `PhantomKnightEquipment` 的渲染侧联动，属外观批次 |
 | `FreeRotationModel` | 使用 Forge 专有 `IModelBuilder`/`IQuadTransformer`，NeoForge 1.21.1 模型加载 API 已重构，需整体重写 |
+
+
+---
+
+## 十九、Mixin 行为验证（不止注入成功）
+
+`require = 0` 意味着「注入点找到」不等于「行为正确」。本轮用 RCON 在真实服务器上做了端到端伤害对照实验，
+直接证明护甲穿透 Mixin 的行为数值正确。
+
+### 19.1 实验设计
+
+- 目标：僵尸，`NoAI`、`PersistenceRequired`，通过 `attribute` 把护甲设为 **20**（免伤 60%）
+- 伤害：`damage <僵尸> 10 minecraft:arrow by <箭实体>` —— 关键点是让伤害来源的**直接实体**是对应箭，
+  这样 `source.getDirectEntity()` 才会命中本模组的穿透 Mixin
+- 每次实验都用全新僵尸，避免无敌帧干扰（实测同一僵尸第二次受击会返回 `Target is invulnerable`）
+
+### 19.2 结果
+
+| 实验组 | 造成伤害 | 剩余生命 | 实际进入伤害 | 与设计值对比 |
+| --- | --- | --- | --- | --- |
+| 普通箭（对照） | 10 | 16.0 | 4.0 | 护甲 20 减免 60%，符合原版 |
+| 骑士箭 | 10 | 13.6 | 6.4 | 4.0 + (6.0×40%) = **6.4** ✔ |
+| 幻影骑士箭 | 10 | 13.0 | 7.0 | 4.0 + (6.0×50%) = **7.0** ✔ |
+
+两组都与设计值**精确吻合**，说明 `KnightArrowArmorMixin` 与 `KnightArrowPlayerArmorMixin` 行为正确，
+而不只是被 Mixin 框架接受。
+
+### 19.3 仍未做行为验证的项
+
+| Mixin / 功能 | 为什么没验证 |
+| --- | --- |
+| `KnightArrowEnchantmentMixin`（附魔穿透 10%/15%） | 需要在目标身上叠加保护类附魔，RCON 难以精确构造 |
+| `SpearAttackMixin` / `SpearKnockbackMixin`（长矛冲锋） | 需要真实玩家按住右键蓄力冲刺，无法用命令模拟 |
+| `KnightHammerEvents`（战锤暴击高度加成与范围眩晕） | 需要玩家下落攻击，命令无法构造暴击判定 |
+| `PhantomArrowGravityMixin`（半重力） | 需要连续 tick 采样箭的落点，命令无法稳定测量 |
+
+这四项需要通过实际游玩触发，建议在发布前手动回归。
