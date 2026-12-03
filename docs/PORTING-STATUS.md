@@ -225,3 +225,13 @@
 - Curios：勋章属性已改用 9.5.1 的 `CURIO_ATTRIBUTE_MODIFIERS` 数据组件，服务器启动通过，佩戴属性仍建议人工确认。
 - 人工待确认：真实客户端长矛攻击入口、Curios 勋章面板、幻影骑士手持替换、死亡后 GUI 观察。
 - 明确未迁移：药水瓶、骨灰盒、Charm（TF 1.21.1 已原生具备），权杖特殊显示已迁移，`FreeRotationModel` 不再是阻塞。
+
+
+## 已知差异条目修复（2026-12-03）
+
+- **已修复**：`dusk_frog` 自定义 Brain（`DuskFrogAi` + `dusk_frog_temptations` Sensor）、`WeatherFixEvents`、`ServerAdvancementManagerMixin`、眩晕效果图标、动画纹理 `.mcmeta`（实为误报，无缺失）
+- **确认不修复**：幻影装备禁诅咒（需枚举 1754 物品覆盖原版附魔，成本过高）、`ConfigReloadEvents`（Forge 配置 API 差异大）
+- **不迁移**：药水瓶、骨灰盒、Charm、`CasketFinalForm`（TF 原生已具备）
+- **未迁移**：青蛙生物群系变种（需 `FrogVariant` 与结构判定，独立批次）
+
+验证：`runServer` 0 ERROR、0 数据解析错误；`runClient` 0 模型失败、0 缺失贴图、22 个 Mixin 注入；青蛙携带自定义 Brain 可正常召唤（`Test passed, count: 2`）。

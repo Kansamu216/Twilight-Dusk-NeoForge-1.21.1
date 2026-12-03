@@ -14,6 +14,7 @@
     "LichEquipmentMixin",
     "LichEquipmentSlotMixin",
     "PhantomArrowGravityMixin",
+    "ServerAdvancementManagerMixin",
     "SpearAttackMixin",
     "SpearKnockbackMixin",
     "SpearSwingDurationMixin",

@@ -10,6 +10,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.frog.Frog;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 
@@ -18,8 +19,8 @@ import net.minecraft.world.level.LevelAccessor;
  *
  * <p>已迁移：属性、生成判定、繁殖产出暮光蝌蚪。</p>
  *
- * <p>Brain、变种与 Twilight Forest 生物群系/结构判定留待后续批次，
- * 避免在未核实 1.21.1 内部签名的前提下复制 1.20.1 行为代码。</p>
+ * <p>Brain 已接入 {@link DuskFrogAi}（1.21.1 的 {@code Brain<Tadpole>}/{@code PathType} 等差异已适配）。
+ * 生物群系变种仍待后续批次。</p>
  */
 public class DuskFrog extends Frog {
     /** 自然生成要求的最低方块光照。与原项目 1.20.1 实现保持一致。 */
@@ -27,6 +28,16 @@ public class DuskFrog extends Frog {
 
     public DuskFrog(EntityType<? extends Frog> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected Brain.Provider<Frog> brainProvider() {
+        return Brain.provider(Frog.MEMORY_TYPES, DuskFrogAi.SENSOR_TYPES);
+    }
+
+    @Override
+    protected Brain<?> makeBrain(com.mojang.serialization.Dynamic<?> dynamic) {
+        return DuskFrogAi.makeBrain(this.brainProvider().makeBrain(dynamic));
     }
 
     /**

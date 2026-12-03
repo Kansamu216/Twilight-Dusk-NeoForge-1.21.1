@@ -45,6 +45,10 @@ public final class Config {
     private Config() {
     }
 
+    public static boolean fixWeatherCommand() {
+        return read(FIX_WEATHER_COMMAND);
+    }
+
     public static boolean scepterRetexture() {
         return read(SCEPTER_RETEXURE);
     }

@@ -1042,3 +1042,31 @@ SPEAR ... hpBefore=20.0 hpAfterStab=0.288 directStab=true
 3. 先做 `rawHurt` 未重置无敌帧 → 紧随的 `stab` 被无敌帧吞掉
 
 教训：**验证失败时先验证测试**，再怀疑代码。
+
+
+---
+
+## 二十八、已知差异条目修复（2026-12-03）
+
+逐项核实「已知差异与未迁移内容」清单，结果如下。
+
+### 28.1 已修复
+
+| 项 | 原状态 | 现状 |
+| --- | --- | --- |
+| `dusk_frog` 自定义 Brain | 「未完整迁移」 | ✅ **已迁移** `DuskFrogAi`（190 行），接入 `brainProvider()`/`makeBrain()`；适配 1.21.1 的 `PathType`（原 `BlockPathTypes`）与 `AnimalMakeLove(EntityType, float, int)` 签名；新增 `SensorType` 注册 `dusk_frog_temptations` |
+| `WeatherFixEvents` | 「未迁移」 | ✅ **已迁移**：`/weather` 在暮色森林维度生效，逐 tick 推进并同步玩家 |
+| `ServerAdvancementManagerMixin` | 「未迁移」 | ✅ **已迁移**：把 `twilight_dusk:burst_scepter` 接入 `twilightforest:lich_scepters` 收集进度 |
+| 眩晕效果图标 | 「缺少美术资源」 | ✅ **已补回**：原项目本来就有 `textures/mob_effect/dizziness.png`，是迁移时漏拷（提交 `828b5f7`） |
+| 动画纹理 `.mcmeta` | 「部分仍缺少」 | ✅ **实为误报**：与原项目全量 diff 为空，一个都不缺 |
+
+### 28.2 经核实后确认无法/不应修复
+
+| 项 | 结论 |
+| --- | --- |
+| 幻影装备禁止消失/绑定诅咒 | **不修复（成本过高）**：1.21.1 已移除 `canApplyAtEnchantingTable`，只能通过覆盖原版两个附魔定义、把 `supported_items` 换成显式枚举 1754 个物品的自定义标签。1.21.1 标签不支持 `!` 排除语法。升级 TF/MC 时需同步整份枚举，维护成本远高于收益。保留为已知差异 |
+| `ConfigReloadEvents` | **不修复（谨慎）**：依赖 `CommentedFileConfig` 等 Forge 配置 API，1.21.1 NeoForge 对应 API 差异较大，重构风险高于收益；当前配置改动可通过重启生效 |
+| 药水瓶 / 骨灰盒 / Charm / `CasketFinalForm` | **不迁移（已定决策）**：TF 1.21.1 已原生提供等价且更完整的实现 |
+| `FreeRotationModel` / 权杖 3D | **已完成**，非剩余项 |
+| 青蛙生物群系变种（swamp/lake/labyrinth） | **未迁移**：需要 `FrogVariant` 注册与 `TFStructures.LABYRINTH` 判定，属独立批次 |
+| 地标抽选权重表同步 | **保留现状**：已在本模组重建 `LandmarkVarietyPicker`，升级 TF 时需手动同步权重表与特殊槽位规则 |

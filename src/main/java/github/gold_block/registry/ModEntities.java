@@ -18,10 +18,15 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.animal.Squid;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.entity.ai.sensing.SensorType;
+import net.minecraft.world.entity.ai.sensing.TemptingSensor;
 
 public final class ModEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, TwilightDusk.MODID);
+
+    public static final DeferredRegister<SensorType<?>> SENSORS =
+            DeferredRegister.create(Registries.SENSOR_TYPE, TwilightDusk.MODID);
 
     public static final DeferredHolder<EntityType<?>, EntityType<DuskFrog>> DUSK_FROG = register(
             "dusk_frog", DuskFrog::new, MobCategory.CREATURE, 0.5F, 0.5F, 10);
@@ -79,4 +84,10 @@ public final class ModEntities {
 
     private ModEntities() {
     }
+
+    /** 暮光青蛙的引诱感应器：以萤火虫/蝉方块物品为引诱物。 */
+    public static final DeferredHolder<SensorType<?>, SensorType<TemptingSensor>> DUSK_FROG_TEMPTATIONS =
+            SENSORS.register("dusk_frog_temptations",
+                    () -> new SensorType<>(() -> new TemptingSensor(
+                            github.gold_block.entity.DuskFrogAi.BREEDING_ITEM)));
 }
