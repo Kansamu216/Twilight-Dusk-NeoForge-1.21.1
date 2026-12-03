@@ -92,6 +92,7 @@
 - **客户端渲染已迁移**：19 个渲染器/模型/图层（含手绘水生生物几何）、模型层与渲染器注册
 - **Mixin 已迁移 17 个**：新增冰方块保冰、长矛蓄力抬臂、乐魂相机与精确坐标、长矛命中反馈
 - **死亡保留与德鲁伊生成已恢复**：`kept_on_death` 标签 + `PlayerEvent.Clone`，`GoblinDruid` SpawnPlacement
+- **权杖 3D 显示已迁移**：`free_rotation` 几何加载器、平面/3D 双模型、GUI 模型切换
 - **幻影骑士渲染联动已迁移**
 - **Lootr 已适配**：Boss 宝箱回填、Lootr 箱子方块与方块实体、战利品填充器（Lootr 1.21.1-1.11.38.127）
 - **全局战利品修饰器已迁移**：6 个修饰器（追加物品、雪原冰骨、巫妖之刃、高塔摧毁器替换、炽铁熔炼、极寒冰镐保冰）+ 10 条战利品配置
@@ -193,3 +194,15 @@
 ### 4. 幻影箭半重力（已由命令验证，可选复测）
 
 高空平行射击，幻影箭应飞得更远、下坠更慢。
+
+
+## 权杖 3D 显示的视觉验收步骤
+
+1. 启动客户端，进入创造模式物品栏
+2. 搜索 `twilight_dusk:burst_scepter`，**物品栏图标应为平面 2D 贴图**（`scepter_3d_gui` 默认 false）
+3. 拿在手上，**第一/第三人称应显示有厚度的 3D 权杖**（`scepter_3d_world` 默认 true）
+4. 丢到地上，掉落物应同样是 3D 模型
+5. 打开 `config/twilight_dusk-common.toml`，把 `scepter_3d_gui` 改为 `true` 并重启客户端
+6. 再次查看物品栏图标，**应变成 3D 模型**（不再是平面贴图）
+7. 同样方式检查四把暮色权杖（`fortification_scepter` / `twilight_scepter` / `zombie_scepter` / `lifedrain_scepter`），需在暮色森林战利品中获取
+8. 若 `scepter_retexture` 为 false，暮色权杖应保持暮色森林原版外观

@@ -838,8 +838,32 @@ RCON 无法模拟「按住右键蓄力并冲刺」或「跳跃下落命中」的
 对照原项目：原项目**也没有** `goblin_druid` 的 biome spawn JSON 或 biome modifier，
 只有 `SpawnPlacement` 注册。当前实现与原项目一致，因此不补生成配置——原设计就不自然刷出。
 
-### 23.5 权杖特殊显示
+### 23.5 权杖 3D 特殊显示（已完成）
 
-`FreeRotationModel` / `ScepterModels` / `GuiGraphicsMixin` 均依赖 Forge 专有模型加载 API
-（`IModelBuilder`/`IQuadTransformer`/`SimpleUnbakedGeometry`），NeoForge 21.1.209 已整体重构。
-属重写而非迁移，且需先建立 `Config.scepter3dGui()` 等配置，判定为**明确阻塞**，不提交半成品。
+**结论更正**：此前判定为「Forge 专有 API 需重写」是**误判**。经 javap 核对，
+`IGeometryLoader`、`SimpleUnbakedGeometry`、`IModelBuilder`、`IQuadTransformer`、`QuadTransformers`、
+`UnbakedGeometryHelper.applyRootTransform` 在 NeoForge 21.1.209 中**全部存在**，
+只是包名从 `net.minecraftforge.client.model.*` 变为 `net.neoforged.neoforge.client.model.*`，
+且 `addQuads` 少了 `ResourceLocation modelLocation` 参数。属**包名迁移**，不是重写。
+
+已迁移：
+| 文件 | 作用 |
+| --- | --- |
+| `client/model/FreeRotationModel.java` | `free_rotation` 几何加载器，支持任意角度欧拉旋转（算法逐行保留） |
+| `client/FreeRotationModelEvents.java` | 注册 `twilight_dusk:free_rotation` |
+| `client/ScepterModels.java` | 平面/3D 双模型登记表 |
+| `event/ScepterRetextureEvents.java` | 按配置把模型挂到物品槽位 |
+| `mixin/GuiGraphicsMixin.java`（client） | 物品栏图标取模型时切换为 GUI 模型 |
+| `Config.java` | 补 `scepterRetexture()` / `scepter3dGui()` / `scepter3dWorld()` |
+| 资源 | 4 把暮色权杖 + 炎爆权杖的平面与 3D 模型、`scepter_3d_base`、10 张 `_3d` 贴图 |
+
+**一处 1.21.1 硬约束**：`ModelEvent.RegisterAdditional` 不再对 `"inventory"` 变体自动补 `item/` 前缀，
+因此登记键必须用 `ModelResourceLocation.standalone(twilight_dusk:item/xxx)`，
+而写进物品槽位的键仍是 `inventory(twilight_dusk:xxx)`。`ScepterRetextureEvents` 用
+`additional()` / `target()` 两个方法把「烘焙来源」与「物品槽位」分开处理。
+
+**运行期实证**（子代理临时插桩后已回滚）：
+- 5 把权杖的平面与 3D 模型均成功烘焙（`flat=true threeD=true`）
+- 3D 模型各 132 个四边形、`isGui3d()==true`；平面模型 39–48 个四边形、`isGui3d()==false`
+- 132 个四边形顶点全部偏离 1/16 网格（最大偏差 0.5/16），证明任意角度旋转真实生效
+- `GuiGraphicsMixin` 在 GUI 渲染时确实发生模型替换
