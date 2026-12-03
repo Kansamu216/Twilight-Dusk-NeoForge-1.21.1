@@ -9,7 +9,7 @@
 | Minecraft | 1.21.1 |
 | NeoForge | 21.1.209 |
 | Java | 21 |
-| Twilight Forest | 4.8.x（`[4.8,5)`） |
+| Twilight Forest | 实际运行基线 4.7.3040（`[4.7,5)`） |
 | 构建插件 | ModDevGradle 2.0.149 |
 | 上游源码 | Forge 1.20.1，commit `de671826` |
 | CI | GitHub Actions，`./gradlew build` 已通过 |
@@ -57,12 +57,12 @@
 见 [CONTENT-AUDIT.md](CONTENT-AUDIT.md)。摘要：
 
 - 基准：暮色森林 1.21.1（Minecraft 1.21.1 仅用于判断 API 复用）
-- 剔除：`maze_gel`（暮色森林已有 `maze_slime_ball` 承担同一材料职责）
+- 保留：`maze_gel`（TF 1.21.1 不提供 `maze_gel` 或 `maze_slime_ball`，由暮光青蛙额外掉落）
 - 保留：`phantom_ingot` 系列（以暮色森林材料合成的升级合金）、炽铁斧/锹/镰、冰镐、娜迦武器、勋章、全部实体、高塔乐魂与矛音效
 - 已回滚：上一版按 Minecraft 原版基准误删的音效与蛙卵改造
 - 已收敛：刷怪蛋改用原版 `SpawnEggItem`、蝌蚪桶用原版 `MobBucketItem`、`dried_tower_spirit` 资源与方块逻辑补齐
 - 提前移植排查：药水瓶、骨灰盒行为、幻影骑士武器显示、炽铁本体点燃、wip 标签补丁均判定为重复，不再移植（详见 CONTENT-AUDIT 第七节）
-- 已落地：暮光青蛙击杀迷宫史莱姆掉落 `twilightforest:maze_slime_ball`（运行时按注册名查找，兼容不同 TF 构建）
+- 已落地：暮光青蛙击杀迷宫史莱姆额外掉落 `twilight_dusk:maze_gel`（1–2 个）
 - 按原项目设计补齐 4 个生物群系生成修饰器：青蛙（swamp/lake）、夕灵（enchanted_forest）、暮光深湖水生生物（lake）
 - 湖鱼与水母已加入实体标签（按需求变更，不再是「不加标签」）：
   - `#minecraft:aquatic`：黑鲤、荧光鳕、水母
@@ -213,3 +213,15 @@
 本轮以中文与长矛模型问题为线索做了全库复盘，修复了：中文本地化、长矛手持模型与贴图、7 张战利品表、`frost_conversion` 伤害类型、`freezing` 标签、20 个配方、3 个运行期解析失败的配方、Curios charm 与 Lootr containers 标签目录、炽铁修复材料、英文 tooltip、死亡保留标签。
 
 验证：`runServer` 0 ERROR 且无数据解析错误；`runClient` 0 模型加载失败、0 缺失贴图、21 个 Mixin 注入。
+
+
+## 当前验收状态
+
+- P0 阻断项：已清零。
+- `runServer`：真实启动通过，0 ERROR，数据解析错误为 0。
+- `runClient`：模型加载失败为 0、缺失贴图为 0，当前 22 个 Mixin 注入。
+- 结构：grave/library/cave 已在暮色森林维度用 RCON 定位，结构内部已探测到实体方块。
+- Lootr：Boss 箱已实机生成，`BossItems` 填充与权杖替换已验证。
+- Curios：勋章属性已改用 9.5.1 的 `CURIO_ATTRIBUTE_MODIFIERS` 数据组件，服务器启动通过，佩戴属性仍建议人工确认。
+- 人工待确认：真实客户端长矛攻击入口、Curios 勋章面板、幻影骑士手持替换、死亡后 GUI 观察。
+- 明确未迁移：药水瓶、骨灰盒、Charm（TF 1.21.1 已原生具备），权杖特殊显示已迁移，`FreeRotationModel` 不再是阻塞。

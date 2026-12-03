@@ -25,7 +25,7 @@
 
 | 项 | 暮色森林 1.21.1 对应实现 | 剔除理由 | 处理 |
 | --- | --- | --- | --- |
-| `maze_gel`（迷宫凝胶） | `TFItems.MAZE_SLIME_BALL`（`maze_slime_ball`，"Maze Slimeball"），由 `entity/monster/MazeSlime.java` 掉落，并参与 `data/CraftingGenerator.java:318` 的合成 | 同一来源材料（迷宫史莱姆）不应存在第二份物品。原项目里 `maze_gel` 仅由「暮光青蛙击杀迷宫史莱姆」额外掉落，且黄昏自身没有任何配方使用它，属于重复注册 | 已删除物品注册、创造页条目、模型、纹理与语言键 |
+| `maze_gel`（迷宫凝胶） | TF 1.21.1 的迷宫史莱姆只掉 `minecraft:slime_ball`，不存在 `maze_gel` 或 `maze_slime_ball` | `maze_gel` 是 Twilight Dusk 自有物品，原项目用于暮光青蛙额外掉落，不能按「重复材料」删除 | **现状：保留并注册**，掉落 1–2 个 `twilight_dusk:maze_gel` |
 
 ---
 
@@ -126,7 +126,7 @@
 
 | 项 | 处理 |
 | --- | --- |
-| 「迷宫凝胶」与迷宫史莱姆掉落 | 已剔除本模组 `maze_gel`，改为在 `event/ModCombatEvents` 中掉落暮色森林 `maze_slime_ball`（1–2 个）。该物品按注册名运行时查找：暮色森林 4.8.3345 发布包与源码主干存在版本差异，运行时查找可兼容两种构建 |
+| 「迷宫凝胶」与迷宫史莱姆掉落 | 已恢复本模组 `maze_gel` 注册与资源，`event/ModCombatEvents` 额外掉落 1–2 个（1–2 个）。该物品按注册名运行时查找：暮色森林 4.8.3345 发布包与源码主干存在版本差异，运行时查找可兼容两种构建 |
 
 ### 提前移植内容中仍然保留的部分
 
@@ -250,8 +250,8 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 | --- | --- | --- | --- |
 | Twilight Forest 4.8.x | 已声明（必需） | **部分适配** | 实体、物品、方块、战利品掉落已大量接入；Boss 强化、结构、宝箱相关仍未迁移 |
 | Curios 9.6.1+1.21.1 | **本轮新增（必需）** | **已适配（勋章与怀表）** | 改为能力注册 `RegisterCapabilitiesEvent` + `CuriosCapability.ITEM`；槽位数据沿用 `curios/slots`、`curios/entities`、`curios/tags/item` |
-| Lootr | 未引入 | **未适配** | 原实现继承 `LootrChestBlock`/`LootrChestBlockEntity`，需待确认 1.21.1 Lootr API 后再整包重写 |
-| Jade | 未引入 | **未适配** | 仅一个插件类，待 Jade 1.21.1 版本接入 |
+| Lootr | 已引入 `1.21.1-1.11.38.127` | **已适配** | Boss 箱、填充器、自定义方块实体、渲染器与 containers 标签已落地并运行期验证 |
+| Jade | 已引入 `15.10.2+neoforge` | **已适配** | `TowerSpiritJadePlugin` 已迁移，客户端编译通过 |
 | JEI | 未引入 | **不适用** | 原项目无实际联动，无需适配 |
 
 ### 10.3 Curios 适配要点
@@ -380,7 +380,7 @@ NeoForge 21.1.209 的 `useAmmo` 中，箭矢「免费」只有三种来源：创
 
 ---
 
-## 十三、骑士长矛迁移（本批完成范围）
+## 十三、骑士长矛迁移（已完成范围）
 
 ### 13.1 已确认的 1.21.1 等价写法（全部经 CI 编译验证）
 
@@ -556,7 +556,7 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 
 ---
 
-## 十七、真实运行验证结果（首次）
+## 十七、真实运行验证结果（历史记录）
 
 首次用 `./gradlew runServer` 真实启动专用服务器，发现 **6 类只有运行期才暴露的缺陷**，全部已修复：
 
@@ -593,7 +593,7 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 
 ---
 
-## 十八、真实客户端验证与外观补齐（第二轮运行验证）
+## 十八、真实客户端验证与外观补齐（已完成）
 
 ### 18.1 客户端启动结果
 
