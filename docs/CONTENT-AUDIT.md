@@ -1018,7 +1018,7 @@ SPEAR ... hpBefore=20.0 hpAfterStab=0.288 directStab=true
 ```
 直接调用 `KnightSpearItem.stab(..., damage=20)`，僵尸 20.0 → 0.288，伤害结算与护甲减免均正常。
 
-### 27.3 长矛攻击入口（未验证，卡点已定位）
+### 27.3 长矛攻击入口（已由真实客户端确认，见 31.4）
 
 同一测试中：`rawHurt=true rawDamage=4.94`、`stab` 造成 19.7 伤害，但 `Player.attack(僵尸)` 后伤害为 0。
 
@@ -1032,7 +1032,7 @@ SPEAR ... hpBefore=20.0 hpAfterStab=0.288 directStab=true
 | 长矛未注册/未持握 | `getMainHandItem()` 为 `KnightSpearItem`，创造模式 give 成功 |
 
 剩余疑点：FakePlayer 缺少真实客户端的攻击强度同步，`Player.attack` 在服务端对 `attackStrengthTicker` 的处理与真实连接不同。
-**结论：该项保留为「待真实客户端手动确认」，不得据 FakePlayer 结果判定为缺陷或完成。**
+**结论：FakePlayer 结果为脚手架假阴性；真实客户端手动测试中左键可正常造成伤害，该项已在 31.4 关闭。**
 
 ### 27.4 测试脚手架的经验教训
 
@@ -1165,3 +1165,64 @@ NeoForge 1.21.1 的 FML loader 4.0.41 已自带文件监听：
 另外原项目的 `SPEC.acceptConfig(CommentedFileConfig)` 在 NeoForge 21.1 **签名不匹配、无法编译**（21.1 是 `acceptConfig(IConfigSpec.ILoadedConfig)`），照搬会失败。
 
 **结论：不迁移 `ConfigReloadEvents`，不新增轮询代码。** 若将来需要「配置变更后主动重烘焙模型」，可监听 `ModConfigEvent.Reloading`。
+
+## 三十一、长矛手感与「无投掷」核对（2026-12-03）
+
+### 31.1 结论：没有投掷、没有脱手，是原作设计
+
+- 原项目 `KnightSpearItem`：`getUseAnimation()` 返回 `UseAnim.NONE`、`getUseDuration()` 为 72000、
+  `releaseUsing()` 只清理 `RECENT_STABS`/`RECENT_IMPACTS`/`LAST_POSITIONS`，全程不生成任何投掷物实体
+- tooltip 原文：`§5- 按住右键冲锋，伤害随冲刺速度提升`
+- 语义是「架平长矛 → 冲过去撞人」，松开右键只是取消架矛
+- 移植侧 `SpearProfile` 仅把内部类 `ChargeProfile` 改为 record，数值完全一致
+
+### 31.2 动画注入的真实性核对（方法可复用）
+
+`require = 0` 的注入失败**不会报错**，启动日志里的 `Mixing X from ... into Y` 只证明 mixin 应用到类上，
+不证明注入点匹配。核对方法：
+
+1. `JAVA_TOOL_OPTIONS=-Dmixin.debug.export=true ./gradlew runClient`
+2. 反编译 `run/.mixin.out/class/` 下导出的类，`javap -p` 查是否出现 `handler$...$twilight_dusk$...`
+
+本楔长矛相关 7 处全部真实存在：
+
+| 目标类 | 实际注入 |
+| --- | --- |
+| `HumanoidModel` | `poseRightArm`、`poseLeftArm`、`stabAttackAnimation` |
+| `ItemInHandRenderer` | `renderSpear`（第一人称） |
+| `ItemInHandLayer` | `spearThirdPersonItem` |
+| `Entity` | `kineticHit`（实体事件 100） |
+| `Player` | `spearJab` |
+| `LocalPlayer` | 蓄力移动 3 处 |
+
+另外 `SpearAnimations` 与上游 `de67182` 的 diff 只有类型名（`ChargeProfile` → `SpearProfile`），
+244 行逐行一致，动画曲线本身没有移植损耗。
+
+实际时间轴（`SpearProfile.knight()`：延迟 0.4s / 击退 5.5s / 下马 2.5s / 伤害 8.75s）：
+
+| 时间 | 表现 |
+| --- | --- |
+| 0–0.4s | 第一人称矛抬起并转向前方；第三人称手臂端起 |
+| 1.9–3.9s | 轻微晃动 |
+| 4.9–6.9s | 弹性落下 |
+| 8.75s | 伤害窗口关闭 |
+
+### 31.3 「凭空掉血」的三条来源（均非缺陷）
+
+1. **判定几何**：`sweep` 从眼睛沿视线 2.0–4.5 格（创造 2.0–6.5），碰撞箱 `inflate(1.0D)`
+   → 5 格以内、离准星 1 格的目标都会命中，视觉上矛尖还没碰到
+2. **相对速度公式**：`relativeSpeed = max(0, attackerSpeed - targetSpeed)`，其中两个速度都是
+   `getDeltaMovement().scale(20)` 投影到视线上的结果，且 `attackerSpeed >= 0` 为恒真条件。
+   目标朝玩家走来时其速度被算作撞击速度（僵尸步速约 4.6 m/s，正好压在
+   `DAMAGE_MIN_RELATIVE_SPEED = 4.6` 阈值上），因此站着不动也可能触发
+3. **缺画面反馈**：左键走自定义突刺（`Minecraft.startAttack` 整体取消并改发 `SpearJabPayload`），
+   原版横扫/暴击粒子不会出现；蓄力命中只有事件 100 的 10 tick 回弹与 `spear_hit` 音效
+
+以上行为与上游 `de67182` 逐行一致，**判定为原作设计而非移植缺陷，不做改动**。
+若要让「矛尖碰到才掉血」，需要改判定几何（属于改原作行为，须单独确认）。
+
+### 31.4 顺带关闭第 27.3 节的待确认项
+
+第 27.3 节记录「长矛攻击入口未验证：FakePlayer 下 `Player.attack()` 打出的伤害为 0」。
+真实客户端手动测试中，左键点击僵尸**正常造成伤害**，说明自定义 `SpearJabPayload` 入口在真实连接下工作正常；
+FakePlayer 的 0 伤害确认为脚手架假阴性（假玩家缺少真实客户端的攻击强度同步）。该项关闭。
