@@ -206,3 +206,10 @@
 6. 再次查看物品栏图标，**应变成 3D 模型**（不再是平面贴图）
 7. 同样方式检查四把暮色权杖（`fortification_scepter` / `twilight_scepter` / `zombie_scepter` / `lifedrain_scepter`），需在暮色森林战利品中获取
 8. 若 `scepter_retexture` 为 false，暮色权杖应保持暮色森林原版外观
+
+
+## 审计修复（2026-12-03）
+
+本轮以中文与长矛模型问题为线索做了全库复盘，修复了：中文本地化、长矛手持模型与贴图、7 张战利品表、`frost_conversion` 伤害类型、`freezing` 标签、20 个配方、3 个运行期解析失败的配方、Curios charm 与 Lootr containers 标签目录、炽铁修复材料、英文 tooltip、死亡保留标签。
+
+验证：`runServer` 0 ERROR 且无数据解析错误；`runClient` 0 模型加载失败、0 缺失贴图、21 个 Mixin 注入。

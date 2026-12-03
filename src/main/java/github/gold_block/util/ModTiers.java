@@ -21,7 +21,7 @@ public final class ModTiers {
     public static final Tier FIERY = new SimpleTier(
             BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
             1024, 9.0F, 4.0F, 10,
-            () -> Ingredient.of(ModItems.PHANTOM_INGOT.get()));
+            () -> Ingredient.of(ItemTags.create(ResourceLocation.fromNamespaceAndPath("twilightforest", "ingots/fiery"))));
 
     /** 幻影材质：4 级、1024 耐久、9.0 速度、4.0 攻击加成、15 附魔度。 */
     public static final Tier PHANTOM = new SimpleTier(

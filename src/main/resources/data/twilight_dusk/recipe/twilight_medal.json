@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "ABA",
+    " D "
+  ],
+  "key": {
+    "A": {
+      "item": "twilightforest:steeleaf_ingot"
+    },
+    "B": {
+      "item": "minecraft:diamond"
+    },
+    "D": {
+      "item": "twilightforest:ironwood_ingot"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "twilight_dusk:twilight_medal"
+  }
+}

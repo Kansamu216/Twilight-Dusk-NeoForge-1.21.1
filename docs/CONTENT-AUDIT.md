@@ -867,3 +867,44 @@ RCON 无法模拟「按住右键蓄力并冲刺」或「跳跃下落命中」的
 - 3D 模型各 132 个四边形、`isGui3d()==true`；平面模型 39–48 个四边形、`isGui3d()==false`
 - 132 个四边形顶点全部偏离 1/16 网格（最大偏差 0.5/16），证明任意角度旋转真实生效
 - `GuiGraphicsMixin` 在 GUI 渲染时确实发生模型替换
+
+
+---
+
+## 二十四、全面复盘审计（本轮）
+
+以「中文未加载」「长矛手持模型错误」为线索，对全库资源、注册、模型、战斗做了系统审计，发现并修复 9 类问题。
+
+### 24.1 已修复
+
+| # | 问题 | 根因 | 修复 |
+| --- | --- | --- | --- |
+| 1 | 没有任何中文 | `zh_cn.json` 整个文件未迁移 | 从原项目迁入 121 键并补 `boss_chest` |
+| 2 | 长矛手持显示成普通长矛 | 我此前用 `item/handheld` 简易模型替代了原项目的 `spear_in_hand` | 补 `spear_in_hand.json`（含专用旋转/缩放）、两张 `_handheld` 贴图、正确的 `*_in_hand` / `*_inventory` |
+| 3 | 7 张战利品表完全缺失 | `loot_tables/` 目录未迁移 | 迁到 1.21.1 的 `loot_table/` |
+| 4 | 极寒勋章霜冻转换会抛异常 | `damage_type/frost_conversion` 未创建，`getHolderOrThrow` 找不到 | 新建该 DamageType |
+| 5 | 极寒勋章冰冻抗性永不生效 | `tags/damage_type/freezing.json` 是空数组 | 填入 `minecraft:freeze` 与 `twilightforest:frozen` |
+| 6 | 20 个配方缺失（含全部 5 枚勋章、整条幻影装备链） | `recipes/` 未迁移 | 迁入并统一改为 `result.id` |
+| 7 | 3 个配方运行期解析失败 | `looting_enchant` 已移除、`forge:partial_nbt` 已移除、`result` 写成字符串 | 分别改为移除失效函数、直接 item、对象形式 |
+| 8 | 时光怀表无法装备、Boss 箱不被 Lootr 识别 | 缺 `curios:charm` 标签、缺 `lootr:containers` 标签 | 补齐；**目录必须用 1.21.1 的单数 `tags/item`、`tags/block`**，我最初写成复数会被静默忽略 |
+| 9 | 炽铁工具修复材料错成幻影锭 | `ModTiers.FIERY` 复用了 `PHANTOM_INGOT` | 改为标签 `twilightforest:ingots/fiery` |
+| 10 | 英文 tooltip 显示原始键 | `en_us.json` 缺 `hold_shift` 与 19 条 `.desc` | 补齐 22 个 tooltip 键 |
+| 11 | 死亡保留标签多算了普通长矛 | 我此前误加 `knight_spear` | 恢复为原项目的 4 项幻影系 |
+
+### 24.2 审计中的两处误报（已核实，未修改）
+
+| 误报 | 核实结果 |
+| --- | --- |
+| 「长矛手持双重变换」 | **不成立**。原项目同样同时使用 `spear_in_hand` 的 display 变换与 `SpearHandRenderMixin` 的手动平移，属预期组合。改动反而会破坏原效果 |
+| 「幼年塔灵复用成年几何/贴图」 | **是原项目自身设计**。原项目 `createBabyBodyLayer()` 同样返回 `createBodyLayer(true)`，`getTextureLocation` 同样恒返回成年贴图。按「原项目缺陷只记录不修正」保留 |
+
+这两项说明：**子代理的审计结论不能直接照改，必须回原项目核对**。
+
+### 24.3 仍记录未改的差异
+
+| 项 | 说明 |
+| --- | --- |
+| 幻影系失去「禁止消失诅咒/绑定诅咒」 | 1.21.1 移除了 `canApplyAtEnchantingTable`，需覆盖原版两个附魔定义才能精确排除，维护成本高于收益；当前幻影装备可获得这两个诅咒 |
+| 自定义勋章槽图标 | 当前用 Curios 通用图标；原项目有 `medal_slot.png` 但未随仓库提供 |
+| 眩晕效果图标 | 缺 `textures/mob_effect/dizziness.png`，需美术资源 |
+| 炽铁系动画贴图 | `.mcmeta` 部分缺失，贴图为静帧 |

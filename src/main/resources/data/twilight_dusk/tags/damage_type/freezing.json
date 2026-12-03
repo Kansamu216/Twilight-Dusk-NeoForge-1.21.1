@@ -1,1 +1,6 @@
-{"values":[]}
+{
+  "values": [
+    "minecraft:freeze",
+    "twilightforest:frozen"
+  ]
+}

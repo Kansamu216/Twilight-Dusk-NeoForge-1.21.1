@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DAD",
+    "DBD",
+    " C "
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:netherite_scrap"
+    },
+    "B": {
+      "item": "twilight_dusk:medal"
+    },
+    "C": {
+      "item": "twilightforest:hydra_trophy"
+    },
+    "D": {
+      "item": "twilightforest:fiery_ingot"
+    }
+  },
+  "result": {
+    "count": 1,
+    "id": "twilight_dusk:blazing_medal"
+  }
+}
