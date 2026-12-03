@@ -15,6 +15,7 @@ import github.gold_block.entity.SunsetElf;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.animal.FrogVariant;
 import net.minecraft.world.entity.animal.Squid;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -27,6 +28,29 @@ public final class ModEntities {
 
     public static final DeferredRegister<SensorType<?>> SENSORS =
             DeferredRegister.create(Registries.SENSOR_TYPE, TwilightDusk.MODID);
+
+    /**
+     * 暮光青蛙的生物群系变种注册表。
+     *
+     * <p>1.21.1 的 {@link FrogVariant} 是数据驱动的普通 {@code Registry}（不像 1.20.1 是
+     * {@code ForgeRegistries} 里的静态注册表），可以直接追加自定义条目；
+     * 原版 {@code FrogRenderer#getTextureLocation} 直接读取
+     * {@code Frog#getVariant().value().texture()}，因此无需自定义渲染器。</p>
+     */
+    public static final DeferredRegister<FrogVariant> FROG_VARIANTS =
+            DeferredRegister.create(Registries.FROG_VARIANT, TwilightDusk.MODID);
+
+    /** 沼泽变种：贴图 {@code textures/entity/frog/swamp_frog.png}。 */
+    public static final DeferredHolder<FrogVariant, FrogVariant> SWAMP_VARIANT =
+            FROG_VARIANTS.register("swamp", () -> new FrogVariant(TwilightDusk.id("textures/entity/frog/swamp_frog.png")));
+
+    /** 湖泊变种：贴图 {@code textures/entity/frog/lake_frog.png}。 */
+    public static final DeferredHolder<FrogVariant, FrogVariant> LAKE_VARIANT =
+            FROG_VARIANTS.register("lake", () -> new FrogVariant(TwilightDusk.id("textures/entity/frog/lake_frog.png")));
+
+    /** 迷宫变种：贴图 {@code textures/entity/frog/labyrinth_frog.png}。 */
+    public static final DeferredHolder<FrogVariant, FrogVariant> LABYRINTH_VARIANT =
+            FROG_VARIANTS.register("labyrinth", () -> new FrogVariant(TwilightDusk.id("textures/entity/frog/labyrinth_frog.png")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<DuskFrog>> DUSK_FROG = register(
             "dusk_frog", DuskFrog::new, MobCategory.CREATURE, 0.5F, 0.5F, 10);

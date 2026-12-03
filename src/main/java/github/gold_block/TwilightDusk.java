@@ -40,6 +40,7 @@ public final class TwilightDusk {
         modEventBus.addListener(CuriosCompat::registerCapabilities);
         modEventBus.addListener(TDNetwork::register);
         ModEntities.ENTITY_TYPES.register(modEventBus);
+        ModEntities.FROG_VARIANTS.register(modEventBus);
         ModEntities.SENSORS.register(modEventBus);
         ModStructures.STRUCTURE_TYPES.register(modEventBus);
         ModStructures.STRUCTURE_PLACEMENT_TYPES.register(modEventBus);
