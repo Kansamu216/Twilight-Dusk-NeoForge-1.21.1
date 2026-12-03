@@ -798,3 +798,48 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 
 RCON 无法模拟「按住右键蓄力并冲刺」或「跳跃下落命中」的玩家输入，这两项**必须有真人操作**。
 精确步骤见 `docs/PORTING-STATUS.md` 的手动测试清单。
+
+
+---
+
+## 二十三、实机验证补全（第二轮）
+
+### 23.1 Lootr Boss 宝箱填充（已实机验证）
+
+击杀巫妖后，`twilight_dusk:boss_chest` 方块实体真实生成，方块数据中 `BossItems` 含 12 件物品，
+包括 `twilightforest:lich_trophy`、带附魔的金装备，以及**权杖替换后的 `twilight_dusk:burst_scepter`**。
+这证明 `TFLootFiller` 的「缓存 Boss 物品 + 权杖 20% 替换」两条路径都真实执行。
+
+注意：宝箱生成位置是 `boss.blockPosition().below()`（`EntityUtil.bossChestLocation`），
+测试时需在 Boss 脚下留出可替换的地面方块，否则宝箱会替换失败。
+
+### 23.2 Curios 勋章属性（发现并修复严重缺陷）
+
+**问题**：Curios 9.5.1 的 `ICurio#getAttributeModifiers(SlotContext, UUID)` 默认实现返回空 Multimap，
+真正读取的是物品上的 `CuriosRegistry.CURIO_ATTRIBUTE_MODIFIERS` 数据组件
+（`CuriosImplMixinHooks.getAttributeModifiers` 直接 `ItemStack.getOrDefault(...)`，从不调用两参方法）。
+因此此前所有勋章**只有 tooltip、没有任何属性加成**。
+
+**修复**：
+- 新增 `item/medal/MedalAttributes`，用 `CurioAttributeModifiers.builder()` 按勋章种类构建属性表
+- `ModItems` 的 `medalProperties` 在注册时通过 `.component(CuriosRegistry.CURIO_ATTRIBUTE_MODIFIERS.get(), ...)` 写入
+- 从 `CuriosCompat` 移除已失效的两参 `getAttributeModifiers`，改为注释说明
+
+服务器启动 0 错误。**仍需人工佩戴确认**：客户端戴勋章后检查护甲/攻击力数值是否变化。
+
+### 23.3 结构内部方块（已实机验证）
+
+传送到 `grave` 结构位置（`[320, ~, -768]`）并强制加载区块后，从 y=20 到 y=70 逐层探测，
+全部为非空气固体方块——结构真实生成了实体内容，不是空壳。
+（`data get block` 只对带方块实体的方块有效，改用 `execute if block ... run` 探测。）
+
+### 23.4 GoblinDruid 群系生成
+
+对照原项目：原项目**也没有** `goblin_druid` 的 biome spawn JSON 或 biome modifier，
+只有 `SpawnPlacement` 注册。当前实现与原项目一致，因此不补生成配置——原设计就不自然刷出。
+
+### 23.5 权杖特殊显示
+
+`FreeRotationModel` / `ScepterModels` / `GuiGraphicsMixin` 均依赖 Forge 专有模型加载 API
+（`IModelBuilder`/`IQuadTransformer`/`SimpleUnbakedGeometry`），NeoForge 21.1.209 已整体重构。
+属重写而非迁移，且需先建立 `Config.scepter3dGui()` 等配置，判定为**明确阻塞**，不提交半成品。
