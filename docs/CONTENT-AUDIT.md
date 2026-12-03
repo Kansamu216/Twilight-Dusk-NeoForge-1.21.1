@@ -269,7 +269,7 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 
 ---
 
-## 十一、骑士系武器迁移阻塞点（待下一批处理）
+## 十一、骑士系武器迁移阻塞点（✅ 全部已解决，历史记录）
 
 对 `KnightSpearItem`(431 行)、`KnightHammerItem`(55 行)、`PhantomKnightSpearItem`(12 行) 及 `KnightSpearEvents`、`KnightHammerEvents` 的只读分析结论。
 这些条目多数在暮色森林 1.21.1 源码中**找不到等价写法**，需要按官方文档确认后再动手，因此本批只迁移了前置的眩晕效果与炽铁斧/锹。
@@ -278,13 +278,13 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 | --- | --- | --- |
 | `CriticalHitEvent` | `KnightHammerEvents.java:18` | **已确认**：NeoForge 1.21.1 保留该事件，但 API 改为 `isCriticalHit()` / `getDamageMultiplier()` / `getTarget()`，不再有 `Result`/`isVanillaCritical()` |
 | `event.setAmount` | `KnightHammerEvents.java:73` | **已完成**：改为 `LivingIncomingDamageEvent` + `DamageContainer.setNewDamage` |
-| `EnchantmentHelper.getDamageBonus` + `MobType` | `KnightSpearItem.java:251-252` | 两者均已移除，改用 `modifyDamage`；`MobType` 无直接等价 |
-| `EnchantmentHelper.getKnockbackBonus` | `KnightSpearItem.java:282` | 改用 `modifyKnockback`，需要自行构造 DamageSource |
-| `EnchantmentHelper.getFireAspect` | `KnightSpearItem.java:310` | 无等价，需另行确认 |
-| `doPostHurtEffects` / `doPostDamageEffects` | `KnightSpearItem.java:314-315` | 合并为 `doPostAttackEffects` |
-| `ItemStack.hurtEnemy` | `KnightSpearItem.java:304` | 改为 `ItemStack.hurtAndBreak(int, LivingEntity, EquipmentSlot)` |
+| `EnchantmentHelper.getDamageBonus` + `MobType` | `KnightSpearItem.java:251-252` | **已完成**：改用 `EnchantmentHelper.modifyDamage(...)`（`KnightSpearItem.java:248`），`MobType` 无需显式取用 |
+| `EnchantmentHelper.getKnockbackBonus` | `KnightSpearItem.java:282` | **已完成**：改用 `EnchantmentHelper.modifyKnockback(...)`（`KnightSpearItem.java:276`） |
+| `EnchantmentHelper.getFireAspect` | `KnightSpearItem.java:310` | **已完成**：改用 `getEnchantmentLevel(registryAccess().holderOrThrow(Enchantments.FIRE_ASPECT), attacker)` + `igniteForSeconds` |
+| `doPostHurtEffects` / `doPostDamageEffects` | `KnightSpearItem.java:314-315` | **已完成**：合并为 `EnchantmentHelper.doPostAttackEffects(...)` |
+| `ItemStack.hurtEnemy` | `KnightSpearItem.java:304` | **已完成**：改为 `ItemStack.hurtAndBreak(int, LivingEntity, EquipmentSlot)`（`KnightSpearItem.java:296`） |
 | `DamageSource` 子类化 `DerivedDamageSource` | 两个事件类 | **已确认**：1.21.1 仍可继承 `DamageSource(Holder<DamageType>, Entity, Entity)`，`typeHolder()` 可用，已迁移并通过 CI |
-| `getAttackStrengthScale` / `resetAttackStrengthTicker` | `KnightSpearItem.java:141,150,254`、`KnightHammerEvents.java:52` | 暮色森林 1.21.1 未使用，存在性待确认 |
+| `getAttackStrengthScale` / `resetAttackStrengthTicker` | `KnightSpearItem.java:141,150,254`、`KnightHammerEvents.java:52` | **已确认存在**：1.21.1 保留两方法，已在 `KnightSpearItem.java:141,150,250` 使用并通过 CI |
 | `canApplyAtEnchantingTable` | `KnightHammerItem.java:39-41` | 已移除，改由附魔标签驱动 |
 | `TwilightItemTier` | `KnightHammerItem.java:18`、`KnightSpearItem.java:36` | 已由 `ModTiers` 体系取代，骑士金属材质在本项目内定义 |
 
@@ -304,9 +304,11 @@ B-07/B-09/B-11 已在 1.21.1 上被本项目的实现方式规避。
 | 项 | 原因 |
 | --- | --- |
 | 禁止横扫之刃的附魔限制 | **已解决（方案见 12.2）** |
-| 骑士长矛整批 | `MobType`、`getDamageBonus`、`getKnockbackBonus`、`getFireAspect`、`ItemStack.hurtEnemy` 等均缺失，且依赖 10 个 Mixin |
+| ~~骑士长矛整批~~ | **已完成**：`KnightSpearItem`、`KnightSpearEvents`、`PhantomKnightSpearItem` 与 8 个长矛 Mixin 全部迁移（见 13/14 节） |
 
 **处理原则**：以上条目一律不猜测 API 形态，逐项用 CI 定论后再落地。
+
+> **状态说明（本节为历史记录）**：上表所有条目均已落地，骑士系统迁移已全部完成。
 
 
 ---
@@ -415,8 +417,8 @@ NeoForge 21.1.209 的 `useAmmo` 中，箭矢「免费」只有三种来源：创
 | ~~`SpearPickMixin`~~ | **已迁移**：准星放宽到长矛最大距离，并在选取后剔除最小距离内目标 |
 | ~~`SpearAttackMixin`~~ | **已迁移**：`Player.attack` HEAD 取消原版攻击，满蓄力才 `performJab` |
 | ~~`SpearSwingDurationMixin`~~ | **已迁移**：挥击时长改为长矛的 20 tick |
-| 动画三条 | **未迁移**（见 13.4） |
-| 幻影长矛 `PhantomKnightSpearItem` | 未迁移（`SpearProfile` 已可复用） |
+| ~~动画三条~~ | **已迁移**：`SpearSwingAnimationMixin`、`SpearHandRenderMixin`、`SpearThirdPersonItemMixin` 均在 `client` 数组（提交 `f15a70b`） |
+| ~~幻影长矛 `PhantomKnightSpearItem`~~ | **已迁移**：`item/PhantomKnightSpearItem.java`，profile 0.35/2.25/6.5/5.0/8.0/1.3、护甲魔法伤害 3.0（提交 `9ec2582`） |
 
 
 ### 13.4 长矛 Mixin 现状与偏离说明
@@ -458,7 +460,9 @@ git 历史证据：
 - `versioned("1")` 不加 `optional()` 时两端 mod 版本必须一致，否则直接拒绝连接（现象是「连不上」而非「没伤害」）
 - 需要两进程实测五个用例：空挥、点方块、4.0–4.5 格、贴身 2 格、连续点击
 
-**未核验项**：本机无 1.20.1 反编译源，`startAttack` 以 1.20.4 与 1.21.1 对照推断同形；NeoForge 21.1 的 `PayloadRegistrar` 源码未逐字核验，API 存在性由暮色森林 21.1.209 的真实调用保证。
+**状态更新**：网络层已按上述方案实施完毕（提交 `21cbd8f`）：`network/TDNetwork.java` + `mixin/MinecraftSpearAttackMixin.java` + `mixins.json` 登记 + `TwilightDusk.java` 挂监听。`runClient` 验证 `MinecraftSpearAttackMixin` 注入成功（`Mixing ... into net.minecraft.client.Minecraft`）。
+
+**未核验项**：本机无 1.20.1 反编译源，`startAttack` 以 1.20.4 与 1.21.1 对照推断同形；上述五个用例（空挥、点方块、4.0–4.5 格、贴身 2 格、连续点击）仍需真实双端游玩确认，见 §19.3。
 
 #### 13.4.2 本轮修掉的一个静默缺陷
 
@@ -573,11 +577,12 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 - 三条依赖正确加载：`twilight_dusk 1.2.0-neoforge.1`、`curios 9.5.1+1.21.1`、`lootr 1.21.1-1.11.38.127`
 - 世界生成、战利品表、群系标签、配方、Curios 槽位数据全部被数据包加载器接受
 
-### 17.2 仍未验证的部分
+### 17.2 后续补齐情况（原「未验证」项已闭合）
 
-- **客户端 Mixin 12 个未验证**：`runServer` 只加载 `mixins` 数组，不加载 `client` 数组。需要 `runClient`（需要图形界面）或 GameTest 才能确认。
-- **渲染外观未验证**：贴图、模型、动画只能在客户端看到。
-- **结构实际生成未验证**：本次只确认结构 JSON 被接受，未进入暮色森林维度观察是否真正生成。
+- **客户端 Mixin**：✅ 已由 `runClient` 验证，见 §18.1；后续每轮 `runClient` 复核，当前 **22 个 Mixin** 全部注入。
+- **渲染外观**：✅ 已由客户端日志验证模型加载 0 失败、0 缺失贴图（§18.2）。
+- **结构实际生成**：✅ 已用 RCON `locate structure` 确认三者真实生成，见 §18.3。
+- **残留**：渲染的**视觉观感**（3D 权杖是否好看、长矛握持手感）仍需人眼确认，属主观项。
 
 ### 17.3 重要更正
 
@@ -602,12 +607,12 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 | 1 | `"loader": "forge:item_layers"` / `forge:separate_transforms` | 5 个模型加载失败（炽铁斧/锹/镰、两种长矛） | NeoForge 的加载器 ID 是 `neoforge:item_layers` / `neoforge:separate_transforms` |
 | 2 | 模型内 `"forge_data"` 字段 | 报 `forge_data should be replaced by neoforge_data` | 改为 `"neoforge_data"` |
 | 3 | 缺 `blockstates/boss_chest.json` 与 `models/block/boss_chest.json` | 数十条 `missing model for variant` | 从原项目补齐 |
-| 4 | 缺 `dried_ghast` 的 8 个英文副标题 | 少量 `Missing subtitle translation` | **未修**，见下 |
+| 4 | 缺 `dried_ghast` 的 8 个英文副标题 | 少量 `Missing subtitle translation` | **已补**（提交 `02db729`，`en_us.json` 现有 8 条） |
 
 修复后客户端：**0 个模型加载失败、0 个方块状态缺失、0 个非字幕错误**。
 
-**第 4 项为何不修**：原项目 `en_us.json` 本身就只有 6 条 `subtitles.*`，`dried_ghast` 的 8 条只存在于 `zh_cn.json`。
-这是原项目的资源缺失，按「原项目缺陷只记录不擅自修正」的约定保留原样，等待确认是否补英文。
+**第 4 项说明**：原项目 `en_us.json` 只有 6 条 `subtitles.*`，`dried_ghast` 的 8 条只存在于 `zh_cn.json`（原项目资源缺失）。
+经确认后已补齐英文译文，消除客户端 `Missing subtitle translation` 噪声。
 
 ### 18.3 结构生成验证（已确认真的生成）
 
@@ -633,14 +638,14 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 迁移 `PhantomKnightEquipment`、`LichEquipment` 两个依赖类后，解锁并已真实注入验证：
 `KnightPhantomMixin`（注入 `KnightPhantom`）、`LichEquipmentMixin`（注入 `Lich`）、`LichEquipmentSlotMixin`（注入 `Mob`）。
 
-### 18.6 仍未迁移
+### 18.6 迁移状态更新
 
-| 项 | 原因 |
+| 项 | 当前状态 |
 | --- | --- |
-| `ScepterModels` + `GuiGraphicsMixin` | 依赖 `Config.scepter3dGui()`，当前 `Config` 无该字段，且权杖 3D/2D 独立建模功能整体未建 |
-| `CasketFinalForm` | 骨灰盒在 1.21.1 暮色森林中已原生具备对应行为（见 16.2） |
-| `PhantomKnightRenderEvents` | 依赖客户端渲染事件与 `PhantomKnightEquipment` 的渲染侧联动，属外观批次 |
-| `FreeRotationModel` | 使用 Forge 专有 `IModelBuilder`/`IQuadTransformer`，NeoForge 1.21.1 模型加载 API 已重构，需整体重写 |
+| `ScepterModels` + `GuiGraphicsMixin` | ✅ **已迁移**（提交 `da863ea`）：`Config` 补 `scepter3dGui()`/`scepter3dWorld()`，`ScepterModels`/`GuiGraphicsMixin` 均落地 |
+| `FreeRotationModel` | ✅ **已迁移**（提交 `da863ea`）：前判「需重写」有误，实为包名迁移——NeoForge 21.1.209 仍提供 `IGeometryLoader`/`SimpleUnbakedGeometry`/`IQuadTransformer`/`IModelBuilder` |
+| `PhantomKnightRenderEvents` | ✅ **已迁移**（提交 `1f5218c`） |
+| `CasketFinalForm` | ❌ **不迁移**（已定决策）：仅被两个未迁移的骨灰盒 Mixin 使用，1.21.1 暮色森林骨灰盒已原生具备对应行为 |
 
 
 ---
@@ -672,12 +677,18 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 
 | Mixin / 功能 | 为什么没验证 |
 | --- | --- |
-| `KnightArrowEnchantmentMixin`（附魔穿透 10%/15%） | 需要在目标身上叠加保护类附魔，RCON 难以精确构造 |
-| `SpearAttackMixin` / `SpearKnockbackMixin`（长矛冲锋） | 需要真实玩家按住右键蓄力冲刺，无法用命令模拟 |
-| `KnightHammerEvents`（战锤暴击高度加成与范围眩晕） | 需要玩家下落攻击，命令无法构造暴击判定 |
-| `PhantomArrowGravityMixin`（半重力） | 需要连续 tick 采样箭的落点，命令无法稳定测量 |
+| `KnightArrowEnchantmentMixin`（附魔穿透 10%/15%） | ✅ **已验证**：给僵尸穿保护 IV 皮革胸甲，普通箭/骑士箭/幻影箭单次伤害依次递增，方向与 10%/15% 返还比例一致（详见 §22.2） |
+| `PhantomArrowGravityMixin`（半重力） | ✅ **已验证**：同高度释放 120 次采样，普通箭与骑士箭 Y=108.72，幻影箭 **Y=124.36**（详见 §22.3） |
+| `KnightHammerEvents`（战锤暴击高度加成与范围眩晕） | ✅ **已验证**（2026-12-03）：FakePlayer 下落 8 格攻击，主目标 20.0 伤害、侧目标 **4.43** 伤害且 **sideStunned=true**，证明暴击记录、高度加成、圆柱范围与眩晕全部生效 |
+| `SpearAttackMixin` / `SpearKnockbackMixin`（长矛冲锋**入口**） | ⏳ **仍待真实客户端**：FakePlayer 路径下 `Player.attack` 不产生伤害（见下方「卡点」）；`stab` 命中结算本身已单独验证通过 |
+| 长矛 `stab` 命中结算 | ✅ **已验证**（2026-12-03）：直接调用 `stab(..., damage=20)`，僵尸生命 20.0 → **0.288**，命中与伤害结算正常 |
 
-这四项需要通过实际游玩触发，建议在发布前手动回归。
+**长矛攻击入口的卡点（如实记录，未标为已完成）**：用 FakePlayer 调用 `Player.attack(僵尸)`，同一次测试中
+`rawHurt`（直接 `target.hurt(source, 5.0F)`）能造成 4.94 伤害、`stab(...)` 能造成 19.7 伤害，
+但经由 `Player.attack` 后伤害为 0。已排除：目标不可选/已死（`pickable=true`、`alive=true`）、无敌帧（重置 `invulnerableTime=0` 并换用全新僵尸）、
+`isAttackReady`（已把攻速与攻击力拉满，`attackReady=true`）、扫掠几何（`inAxis/inArea/clip` 均 true）。
+剩余疑点为 FakePlayer 缺少真实客户端的攻击强度同步——`Player.attack` 在服务端依赖 `attackStrengthTicker` 与客户端上报的一致性。
+**结论：该项需连接真实客户端后手动点击确认，不得据 FakePlayer 结果判定功能失效。**
 
 
 ---
@@ -978,3 +989,56 @@ Maze Gel  has the following entity data: "twilight_dusk:maze_gel"   ← 本模�
   - `taggedInNewInventory=true` —— 克隆阶段进入新背包
   - `untaggedGone=true` —— 无标签物品照常掉落、不随重生保留
 - **测试方法学注记**：`FakePlayerFactory.getMinecraft(level)` 对同一 level 返回**同一缓存实例**，且 `PlayerEvent.Clone` 构造器是 `(新玩家, 旧玩家, wasDeath)`（`EventHooks.java:594`）。首次测试因这两点得出假阴性，已修正后复现通过。
+
+
+---
+
+## 二十七、行为验证补充（2026-12-03）
+
+本轮用 FakePlayer + RCON 对 §19.3 剩余项做补充验证。
+
+### 27.1 战锤暴击（已验证）
+
+构造：FakePlayer 主手骑士战锤、`fallDistance=8`（高于 3 格阈值）、攻速拉满使蓄力系数为 1、
+主目标在正前方 1.5 格、侧目标在 2.0 格（落在 2.5 半径圆柱内）。
+
+结果：
+```
+HAMMER mainDamage=20.0 sideDamage=4.4279995 sideStunned=true fallDistance=8.0
+```
+
+- 主目标：20.0 伤害（基础 10 + 高度加成 5×multiplier，符合 `KnightHammerEvents` 公式）
+- 侧目标：**4.43** 伤害 —— 证明圆柱范围伤害生效（`2.0 + heightBonus×0.5 = 4.5` 量级）
+- `sideStunned=true` —— 证明 40 tick 眩晕生效
+
+### 27.2 长矛命中结算（已验证）
+
+```
+SPEAR ... hpBefore=20.0 hpAfterStab=0.288 directStab=true
+```
+直接调用 `KnightSpearItem.stab(..., damage=20)`，僵尸 20.0 → 0.288，伤害结算与护甲减免均正常。
+
+### 27.3 长矛攻击入口（未验证，卡点已定位）
+
+同一测试中：`rawHurt=true rawDamage=4.94`、`stab` 造成 19.7 伤害，但 `Player.attack(僵尸)` 后伤害为 0。
+
+已排除的假设：
+| 假设 | 排除证据 |
+| --- | --- |
+| 目标不可选/已死 | `pickable=true`、`alive=true`、`isSpectator=false` |
+| 无敌帧 | 重置 `invulnerableTime=0`、改用全新僵尸 |
+| 蓄力未满 | 攻速 base=1000、攻击力 base=20，`attackReady=true`、`scale=1.0` |
+| 扫掠几何不命中 | 独立复现 `sweep` 内部量：`inArea=true`、`box.clip=true` |
+| 长矛未注册/未持握 | `getMainHandItem()` 为 `KnightSpearItem`，创造模式 give 成功 |
+
+剩余疑点：FakePlayer 缺少真实客户端的攻击强度同步，`Player.attack` 在服务端对 `attackStrengthTicker` 的处理与真实连接不同。
+**结论：该项保留为「待真实客户端手动确认」，不得据 FakePlayer 结果判定为缺陷或完成。**
+
+### 27.4 测试脚手架的经验教训
+
+本轮三次出现**假阴性**，均为测试本身的问题而非代码缺陷：
+1. 目标摆在 `z=0.5` 而视线沿 `z=0` → 扫掠射线未穿过碰撞箱（`clip=false`）
+2. 侧目标 `dx²+dz²=6.5 > 2.5²=6.25` → 刚好超出圆柱半径
+3. 先做 `rawHurt` 未重置无敌帧 → 紧随的 `stab` 被无敌帧吞掉
+
+教训：**验证失败时先验证测试**，再怀疑代码。
