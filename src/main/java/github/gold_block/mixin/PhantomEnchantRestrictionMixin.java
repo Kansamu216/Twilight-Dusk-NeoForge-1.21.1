@@ -24,6 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *       {@code EnchantmentHelper#getAvailableEnchantmentResults} → {@code isPrimaryItem} → {@code isSupportedItem}</li>
  * </ul>
  *
+ *
  * <p>附魔身份用 {@code description().getContents()} 的翻译键判断：{@code description().getString()}
  * 返回的是已翻译文本（如 "Curse of Vanishing"），不能用于比较。</p>
  */
@@ -57,4 +58,5 @@ public abstract class PhantomEnchantRestrictionMixin {
         return key.contains(Enchantments.VANISHING_CURSE.location().getPath())
                 || key.contains(Enchantments.BINDING_CURSE.location().getPath());
     }
+
 }

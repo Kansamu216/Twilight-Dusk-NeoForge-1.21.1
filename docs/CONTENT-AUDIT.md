@@ -1097,15 +1097,21 @@ SPEAR ... hpBefore=20.0 hpAfterStab=0.288 directStab=true
 
 ### 29.3 实际覆盖范围
 
-| 路径 | 是否覆盖 | 说明 |
+| 路径 | 是否覆盖 | 覆盖方式 |
 | --- | --- | --- |
-| 附魔台 | ✅ | 经 `isSupportedItem` |
-| 铁砧合并附魔书 | ✅ | 经 `canEnchant` |
-| 创造模式物品栏直接给附魔书 | ❌ | 不经上述判定 |
-| 命令 `/enchant` | ❌ | 命令直接写入组件，绕过适用性检查 |
-| 战利品表预生成 | ❌ | 数据生成时直接指定 |
+| 附魔台 | ✅ | `isSupportedItem` |
+| 铁砧合并附魔书 | ✅ | `canEnchant` |
+| `/enchant` 命令 | ✅ | 命令内部调用 `canEnchant`（`EnchantCommand.java:78`），且最终写入被 `ItemStack#enchant` 兜底 |
+| 创造模式 / 脚本直接写组件 | ✅ | `PhantomEnchantDirectWriteMixin` 拦截 `ItemStack#enchant` |
+| 战利品表预生成 JSON | ❌ | 数据生成阶段直接指定，无运行期写入调用；若要覆盖需在战利品表层面过滤 |
 
-后三者无法用同一注入覆盖；如需完全封堵需额外拦截 `ItemStack#enchant` / 命令执行，侵入性更大，暂不实施。
+**修正**：此前把 `/enchant` 命令列为「未覆盖」是错的——`EnchantCommand` 自身就会调用
+`enchantment.canEnchant(item)`，本轮实测 `ENCHANT_CMD_PATH phantomAllowed=false diamondAllowed=true` 确认已被覆盖。
+另外为封堵 `ItemStack#enchant` 这个不做任何校验的最终写入点，新增了独立的
+`PhantomEnchantDirectWriteMixin`（`@Mixin(ItemStack.class)`）。
+
+**踩坑记录**：最初把 `ItemStack#enchant` 的注入写在 `@Mixin(Enchantment.class)` 类里，
+因目标类不匹配而**完全未生效**且无报错（Mixin 只按类接收注入方法）。拆成独立 Mixin 后正常。
 
 ### 29.4 验证结果（运行期实测）
 
@@ -1120,3 +1126,7 @@ SUPPORTED vanish/phantomSword=false binding/ironChest=true sharp/phantomSword=tr
 - 绑定诅咒对幻影剑 `false`
 - 锋利对幻影剑仍 `true`（未误伤其它附魔）
 - 对钻石剑、铁胸甲等原版物品仍正常
+- **直接写入路径也被拦截**：`directWrite phantomVanishing=false diamondVanishing=true phantomSharpness=true`
+- `/enchant` 命令路径实测：`ENCHANT_CMD_PATH phantomAllowed=false diamondAllowed=true`
+
+最终 Mixin 数量：common 16 + client 8 = **24**。
