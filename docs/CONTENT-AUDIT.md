@@ -908,3 +908,45 @@ RCON 无法模拟「按住右键蓄力并冲刺」或「跳跃下落命中」的
 | 自定义勋章槽图标 | 当前用 Curios 通用图标；原项目有 `medal_slot.png` 但未随仓库提供 |
 | 眩晕效果图标 | 缺 `textures/mob_effect/dizziness.png`，需美术资源 |
 | 炽铁系动画贴图 | `.mcmeta` 部分缺失，贴图为静帧 |
+
+
+---
+
+## 二十五、超前体验耦合清单与迷宫凝胶处置
+
+原项目 1.20.1 提前移植了部分 1.21.1 暮色森林内容，移植到 1.21.1 后会与 TF 原生内容重合。
+逐项核实（凭 TF 1.21.1 实际 jar 数据，非猜测）：
+
+| 原项目挂钩内容 | 原项目实际用途 | TF 1.21.1 原生对应 | 处置 |
+| --- | --- | --- | --- |
+| `brittle_potion_flask` | `BrittleFlaskItemMixin`（`overrideOtherStackedOnMe`/`getBarWidth`）、`FlaskBehavior`/`FlaskState`/`FlaskTooltip`、`TowerFlaskLootEvents` 注入塔内药水 | ✅ `item.twilightforest.brittle_potion_flask` | **不迁移**，用原生实现 |
+| `greater_potion_flask` | `GreaterFlaskItemMixin`（`appendHoverText`）、`ItemTooltipMixin`（`getTooltipImage`） | ✅ `item.twilightforest.greater_potion_flask` | **不迁移** |
+| `keepsake_casket` | `CasketEvents`、`CasketFinalForm`、`KeepsakeCasketBlockMixin`、`KeepsakeCasketBlockEntityMixin` | ✅ `block.twilightforest.keepsake_casket`（TF 1.21.1 已升级为带状态/损坏机制的原生方块） | **不迁移** |
+| `charm_of_keeping_1/2/3` | `CharmEventsMixin`（拦截 `charmOfKeeping`/`keepsakeCasket`） | ✅ 三档均存在 | **不迁移** |
+| **`maze_gel`** | 本模组自有物品：创造页展示 + 暮光青蛙击杀迷宫史莱姆掉落 1–2 个；无配方、无标签引用 | ❌ **TF 1.21.1 完全没有**（迷宫史莱姆战利品表只掉 `minecraft:slime_ball`，无 `maze_gel`、无 `maze_slime_ball`） | **保留并注册为 `twilight_dusk:maze_gel`** |
+
+### 25.1 迷宫凝胶的取舍理由
+
+不是超前体验物品，因此不能交给 TF 原生实现。三种可选方案：
+
+| 方案 | 结果 | 结论 |
+| --- | --- | --- |
+| 复用 `twilightforest:maze_slime_ball` | TF 1.21.1 无此物品 | ✗ 不可行 |
+| 复用 `minecraft:slime_ball` 代替 | 抹掉本模组的专属掉落物，玩家拿到的东西与原项目不同 | ✗ 行为偏离 |
+| **保留本模组 `maze_gel`** | 与原项目行为一致，且不与 TF 原生掉落冲突（TF 的 slime_ball 照常掉落，凝胶是额外加成） | ✓ **采用** |
+
+### 25.2 修复的静默失效
+
+此前 `ModCombatEvents` 运行时查 `twilightforest:maze_slime_ball`，查不到就 `return` —— 由于该物品在 TF 1.21.1 根本不存在，
+**青蛙击杀史莱姆实际什么都不掉**。现已改为直接引用已注册的 `ModItems.MAZE_GEL`，不再有「查不到就跳过」的兜底。
+
+### 25.3 验证
+
+RCON 实测（`/damage <史莱姆> 100 minecraft:mob_attack by <暮光青蛙>`，使伤害直接来源为青蛙）：
+
+```
+Slimeball has the following entity data: "minecraft:slime_ball"     ← TF 原生战利品表
+Maze Gel  has the following entity data: "twilight_dusk:maze_gel"   ← 本模组事件掉落
+```
+
+两者同时产出，证明：① 凝胶物品已正确注册并进入掉落；② 未覆盖 TF 原生掉落，符合「额外加成」的原设计。

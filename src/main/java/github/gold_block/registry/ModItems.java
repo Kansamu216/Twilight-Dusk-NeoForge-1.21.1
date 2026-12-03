@@ -57,6 +57,15 @@ public final class ModItems {
     public static final DeferredItem<Item> PHANTOM_INGOT = ITEMS.registerSimpleItem("phantom_ingot");
     public static final DeferredItem<Item> PHANTOM_ARMOR_PLATE = ITEMS.registerSimpleItem("phantom_armor_plate");
     public static final DeferredItem<Item> EXTREME_COLD_ICE_BONES = ITEMS.registerSimpleItem("extreme_cold_ice_bones");
+
+    /**
+     * 迷宫凝胶：暮光青蛙击杀迷宫史莱姆时掉落的专属材料。
+     *
+     * <p>这是本模组自有物品，**不是** TW 1.21.1 的原生内容——1.21.1 的迷宫史莱姆
+     * 战利品表只掉 {@code minecraft:slime_ball}，既没有 maze_gel 也没有 maze_slime_ball。
+     * 因此不能像药水瓶/骨灰盒那样交给暮色森林原生实现，必须由本模组注册。</p>
+     */
+    public static final DeferredItem<Item> MAZE_GEL = ITEMS.registerSimpleItem("maze_gel");
     public static final DeferredItem<Item> RUSTED_IRON_SHEET = ITEMS.registerSimpleItem("rusted_iron_sheet");
     public static final DeferredItem<Item> AURORA_ICE_HEART = ITEMS.registerSimpleItem("aurora_ice_heart");
 
