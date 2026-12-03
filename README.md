@@ -93,9 +93,9 @@
 - 药水瓶、骨灰盒、Charm 不重复迁移，因为 Twilight Forest 1.21.1 已提供原生实现
 - `FreeRotationModel` 与权杖 3D 显示已经迁移，不再是阻塞项
 - `CasketFinalForm` 不迁移，因为它只服务已由 TF 原生覆盖的骨灰盒逻辑
-- `dusk_frog` 的自定义 Brain 变种和部分 Twilight Forest 生物群系判定仍未完整迁移
-- `ServerAdvancementManagerMixin`、`WeatherFixEvents`、`ConfigReloadEvents` 等外围功能仍未完整迁移
-- 幻影装备禁止消失诅咒和绑定诅咒的精确限制尚未恢复
+- `dusk_frog` 自定义 Brain 已迁移（`DuskFrogAi`），但生物群系变种（swamp/lake/labyrinth）仍未迁移
+- `WeatherFixEvents`、`ServerAdvancementManagerMixin` 已迁移；`ConfigReloadEvents`（配置热重载）仍未迁移
+- 幻影装备诅咒限制已通过 Mixin 实现（附魔台 / 铁砧 / 命令 / 直接写入四条路径）
 - 部分动画纹理元数据仍缺少（`.png.mcmeta`），眩晕效果图标已补回
 - 地标抽选逻辑在本模组中重建，升级 Twilight Forest 时需要同步权重表和特殊槽位规则
 

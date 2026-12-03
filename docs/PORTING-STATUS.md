@@ -232,6 +232,7 @@
 - **已修复**：`dusk_frog` 自定义 Brain（`DuskFrogAi` + `dusk_frog_temptations` Sensor）、`WeatherFixEvents`、`ServerAdvancementManagerMixin`、眩晕效果图标、动画纹理 `.mcmeta`（实为误报，无缺失）
 - **已修复**：幻影装备禁止消失/绑定诅咒（Mixin 拦截 `Enchantment#canEnchant` 与 `#isSupportedItem`，不覆盖原版附魔、不枚举物品）、`ConfigReloadEvents`（Forge 配置 API 差异大）
 - **不迁移**：药水瓶、骨灰盒、Charm、`CasketFinalForm`（TF 原生已具备）
-- **未迁移**：青蛙生物群系变种（需 `FrogVariant` 与结构判定，独立批次）
+- **未迁移**：青蛙生物群系变种（需 `FrogVariant` 与结构判定，独立批次）、`ConfigReloadEvents`（配置热重载）
+- **已迁移**：`DuskFrogAi`、`WeatherFixEvents`、`ServerAdvancementManagerMixin`、幻影装备诅咒限制（Mixin）
 
 验证：`runServer` 0 ERROR、0 数据解析错误；`runClient` 0 模型失败、0 缺失贴图、22 个 Mixin 注入；青蛙携带自定义 Brain 可正常召唤（`Test passed, count: 2`）。
