@@ -12,14 +12,14 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import noobanidus.mods.lootr.common.client.item.LootrChestItemRenderer;
-import noobanidus.mods.lootr.neoforge.client.block.LootrChestBlockRenderer;
 
 /**
  * Lootr Boss 箱子客户端渲染注册（1.21.1）。
  *
- * <p>复用 Lootr 自带的 {@link LootrChestBlockRenderer} 与 {@link LootrChestItemRenderer}，
- * 避免自行维护基于 {@code ChestRenderer.getMaterial} 的自定义渲染器（该钩子在 1.21.1
- * 的方块实体渲染体系中已发生较大变化）。整体仅在 {@code lootr} 加载时生效。</p>
+ * <p>方块实体渲染器使用自定义的 {@link TFLootrBossChestRenderer}（继承 Lootr 渲染器
+ * 并覆写 {@code getMaterial}），以显示本模组自己的 {@code boss_chest*.png} 贴图，
+ * 而非 Lootr 默认贴图；物品渲染仍复用 {@link LootrChestItemRenderer}。
+ * 整体仅在 {@code lootr} 加载时生效。</p>
  */
 @EventBusSubscriber(modid = TwilightDusk.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class TwilightLootrClientSetup {
@@ -32,7 +32,8 @@ public final class TwilightLootrClientSetup {
         if (!LootrCompat.isLoaded() || !TLBlockEntities.BOSS_CHEST.isBound()) {
             return;
         }
-        event.registerBlockEntityRenderer(TLBlockEntities.BOSS_CHEST.get(), LootrChestBlockRenderer::new);
+        event.registerBlockEntityRenderer(TLBlockEntities.BOSS_CHEST.get(), TFLootrBossChestRenderer::new);
+        TwilightDusk.LOGGER.info("Registered TFLootrBossChestRenderer for twilight_dusk:boss_chest");
     }
 
     @SubscribeEvent
