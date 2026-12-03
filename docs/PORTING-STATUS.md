@@ -219,14 +219,14 @@
 
 - P0 阻断项：已清零。
 - `runServer`：真实启动通过，0 ERROR，数据解析错误为 0。
-- `runClient`：模型加载失败为 0、缺失贴图为 0，当前 22 个 Mixin 注入。
+- `runClient`：模型加载失败为 0、缺失贴图为 0；`twilight_dusk.mixins.json` 声明 26 个 Mixin（16 公共 + 10 客户端），客户端实测注入 24 个，服务端实测 16 个。
 - 结构：grave/library/cave 已在暮色森林维度用 RCON 定位，结构内部已探测到实体方块。
 - Lootr：Boss 箱已实机生成，`BossItems` 填充与权杖替换已验证。
 - Curios：勋章属性已改用 9.5.1 的 `CURIO_ATTRIBUTE_MODIFIERS` 数据组件，佩戴后的属性面板已由真机确认正确。
 - 长矛已由真实客户端确认：左键突刺有伤害、右键架矛可蓄力命中；「无投掷/无脱手」为原作设计（见 CONTENT-AUDIT 31）。
 - 幻影装备死亡保留已由真机确认：死亡后四件装备留在背包，重生后 GUI 可见。
 - 幻影骑士：手持武器外观已确认（主手为 `twilight_dusk:phantom_sword/axe/pickaxe`，`ItemInHandLayer` 正常挂载）；本体仅在冲锋阵型渲染属暮色森林自身行为，见 CONTENT-AUDIT 33。
-- 发布：`1.2.0-neoforge.1` 已构建为 `build/libs/twilight_dusk-1.2.0-neoforge.1.jar` 并随 GitHub Release 发布。
+- 发布：`v1.2.0-neoforge.1`（[Release](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.2.0-neoforge.1)），产物 `twilight_dusk-1.2.0-neoforge.1.jar`，由 CI 在最终提交上构建，与本地 `build/libs/` 产物一致性已按 sha256 核对。
 - 明确未迁移：药水瓶、骨灰盒、Charm（TF 1.21.1 已原生具备），权杖特殊显示已迁移，`FreeRotationModel` 不再是阻塞。
 
 
