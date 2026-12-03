@@ -46,3 +46,10 @@ side="BOTH"
 
 [[mixins]]
 config="${mod_id}.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId="jade"
+type="optional"
+versionRange="[15,16)"
+ordering="AFTER"
+side="BOTH"
