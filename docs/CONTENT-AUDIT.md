@@ -1064,9 +1064,59 @@ SPEAR ... hpBefore=20.0 hpAfterStab=0.288 directStab=true
 
 | 项 | 结论 |
 | --- | --- |
-| 幻影装备禁止消失/绑定诅咒 | **不修复（成本过高）**：1.21.1 已移除 `canApplyAtEnchantingTable`，只能通过覆盖原版两个附魔定义、把 `supported_items` 换成显式枚举 1754 个物品的自定义标签。1.21.1 标签不支持 `!` 排除语法。升级 TF/MC 时需同步整份枚举，维护成本远高于收益。保留为已知差异 |
+| 幻影装备禁止消失/绑定诅咒 | ✅ **已修复（Mixin 方案）**：不覆盖原版附魔、不枚举物品，改为注入 `Enchantment#canEnchant`（铁砧）与 `Enchantment#isSupportedItem`（附魔台）。见 §29 |
 | `ConfigReloadEvents` | **不修复（谨慎）**：依赖 `CommentedFileConfig` 等 Forge 配置 API，1.21.1 NeoForge 对应 API 差异较大，重构风险高于收益；当前配置改动可通过重启生效 |
 | 药水瓶 / 骨灰盒 / Charm / `CasketFinalForm` | **不迁移（已定决策）**：TF 1.21.1 已原生提供等价且更完整的实现 |
 | `FreeRotationModel` / 权杖 3D | **已完成**，非剩余项 |
 | 青蛙生物群系变种（swamp/lake/labyrinth） | **未迁移**：需要 `FrogVariant` 注册与 `TFStructures.LABYRINTH` 判定，属独立批次 |
 | 地标抽选权重表同步 | **保留现状**：已在本模组重建 `LandmarkVarietyPicker`，升级 TF 时需手动同步权重表与特殊槽位规则 |
+
+
+---
+
+## 二十九、幻影装备诅咒附魔限制（Mixin 方案，已实现）
+
+### 29.1 权威判定入口
+
+1.21.1 中「附魔能否作用于某物品」由附魔定义的 `supported_items` 决定，两条权威入口：
+
+| 入口 | 调用方 | 源码依据 |
+| --- | --- | --- |
+| `Enchantment#canEnchant(ItemStack)` | 铁砧合并附魔书 | `AnvilMenu.java:183` |
+| `Enchantment#isSupportedItem(ItemStack)` | 附魔台候选生成 | `EnchantmentHelper#getAvailableEnchantmentResults:577` → `isPrimaryItem:131` → `isSupportedItem:135` |
+
+### 29.2 注入实现
+
+`mixin/PhantomEnchantRestrictionMixin` 同时对上述两个方法 `@Inject(at = HEAD, cancellable = true)`：
+- 目标物品：`instanceof PhantomEnchantRestriction` 标记接口（`PhantomSwordItem`/`PhantomPickaxeItem`/`PhantomAxeItem`/`PhantomKnightSpearItem`），**不硬编码物品 ID**
+- 目标附魔：按 `description().getContents()` 的翻译键判断 `vanishing_curse` / `binding_curse`
+
+**踩到的坑**：最初用 `description().getString()` 判断，但该方法返回**已翻译文本**（"Curse of Vanishing"），导致判断恒为 false、注入看似无效。改用 `getContents()` 后正常。
+
+**同时修正一处偏差**：`KnightHammerItem` 原本误实现 `PhantomEnchantRestriction`（原项目没有），已移除，避免战锤被误限制。
+
+### 29.3 实际覆盖范围
+
+| 路径 | 是否覆盖 | 说明 |
+| --- | --- | --- |
+| 附魔台 | ✅ | 经 `isSupportedItem` |
+| 铁砧合并附魔书 | ✅ | 经 `canEnchant` |
+| 创造模式物品栏直接给附魔书 | ❌ | 不经上述判定 |
+| 命令 `/enchant` | ❌ | 命令直接写入组件，绕过适用性检查 |
+| 战利品表预生成 | ❌ | 数据生成时直接指定 |
+
+后三者无法用同一注入覆盖；如需完全封堵需额外拦截 `ItemStack#enchant` / 命令执行，侵入性更大，暂不实施。
+
+### 29.4 验证结果（运行期实测）
+
+```
+VANISH phantomSword=false phantomAxe=false phantomPickaxe=false phantomSpear=false | diamondSword=true
+BINDING phantomsSword=false | ironChestplate=true
+SHARPNESS phantomSword=true phantomAxe=false diamondSword=true
+SUPPORTED vanish/phantomSword=false binding/ironChest=true sharp/phantomSword=true
+```
+
+- 消失诅咒对 4 件幻影装备全部 `false`
+- 绑定诅咒对幻影剑 `false`
+- 锋利对幻影剑仍 `true`（未误伤其它附魔）
+- 对钻石剑、铁胸甲等原版物品仍正常

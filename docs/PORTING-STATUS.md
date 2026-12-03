@@ -230,7 +230,7 @@
 ## 已知差异条目修复（2026-12-03）
 
 - **已修复**：`dusk_frog` 自定义 Brain（`DuskFrogAi` + `dusk_frog_temptations` Sensor）、`WeatherFixEvents`、`ServerAdvancementManagerMixin`、眩晕效果图标、动画纹理 `.mcmeta`（实为误报，无缺失）
-- **确认不修复**：幻影装备禁诅咒（需枚举 1754 物品覆盖原版附魔，成本过高）、`ConfigReloadEvents`（Forge 配置 API 差异大）
+- **已修复**：幻影装备禁止消失/绑定诅咒（Mixin 拦截 `Enchantment#canEnchant` 与 `#isSupportedItem`，不覆盖原版附魔、不枚举物品）、`ConfigReloadEvents`（Forge 配置 API 差异大）
 - **不迁移**：药水瓶、骨灰盒、Charm、`CasketFinalForm`（TF 原生已具备）
 - **未迁移**：青蛙生物群系变种（需 `FrogVariant` 与结构判定，独立批次）
 
