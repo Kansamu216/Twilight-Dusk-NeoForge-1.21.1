@@ -45,3 +45,6 @@ logs/
 *.log.gz
 crash-reports/
 local.properties
+
+### 本地测试产物（截图、手动测试清单副本） ###
+test-artifacts/
