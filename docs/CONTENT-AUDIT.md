@@ -1068,7 +1068,7 @@ SPEAR ... hpBefore=20.0 hpAfterStab=0.288 directStab=true
 | `ConfigReloadEvents` | **不修复（谨慎）**：依赖 `CommentedFileConfig` 等 Forge 配置 API，1.21.1 NeoForge 对应 API 差异较大，重构风险高于收益；当前配置改动可通过重启生效 |
 | 药水瓶 / 骨灰盒 / Charm / `CasketFinalForm` | **不迁移（已定决策）**：TF 1.21.1 已原生提供等价且更完整的实现 |
 | `FreeRotationModel` / 权杖 3D | **已完成**，非剩余项 |
-| 青蛙生物群系变种（swamp/lake/labyrinth） | **未迁移**：需要 `FrogVariant` 注册与 `TFStructures.LABYRINTH` 判定，属独立批次 |
+| ~~青蛙生物群系变种（swamp/lake/labyrinth）~~ | ✅ **已迁移**（提交 `5addc7f`）：`ModEntities.FROG_VARIANTS` 注册三个变种，`DuskFrog.finalizeSpawn` 按结构/群系选取 |
 | 地标抽选权重表同步 | **保留现状**：已在本模组重建 `LandmarkVarietyPicker`，升级 TF 时需手动同步权重表与特殊槽位规则 |
 
 
@@ -1130,3 +1130,38 @@ SUPPORTED vanish/phantomSword=false binding/ironChest=true sharp/phantomSword=tr
 - `/enchant` 命令路径实测：`ENCHANT_CMD_PATH phantomAllowed=false diamondAllowed=true`
 
 最终 Mixin 数量：common 16 + client 8 = **24**。
+
+
+---
+
+## 三十、功能缺口收尾（2026-12-03）
+
+### 30.1 暮光青蛙生物群系变种（已迁移）
+
+- `ModEntities` 新增 `DeferredRegister<FrogVariant> FROG_VARIANTS` 与 `SWAMP_VARIANT` / `LAKE_VARIANT` / `LABYRINTH_VARIANT`
+- `DuskFrog.finalizeSpawn`（1.21.1 为 4 参，无 `CompoundTag`）→ `pickVariant`：
+  先判 `TFStructures.LABYRINTH` 结构，再判 `twilightforest:swamp` / `twilightforest:lake` 群系，兜底 swamp
+- 无需自定义渲染器：1.21.1 的 `FrogRenderer#getTextureLocation` 直接返回
+  `frog.getVariant().value().texture()`，而 `FrogVariant` 是带 `texture` 字段的 record
+- 贴图 `textures/entity/frog/{swamp,lake,labyrinth}_frog.png` 与原项目逐字节一致
+
+**验证方法与一个易误判点**：
+- `summon twilight_dusk:dusk_frog <x> <y> <z>`（`finalize=true`）→ 变种正确为 `twilight_dusk:swamp`
+- `summon twilight_dusk:dusk_frog <x> <y> <z> {}`（带 NBT → `finalize=false`）→ 保持默认 `minecraft:temperate`
+
+后者是 `SummonCommand` 的**设计行为**（带 NBT 时跳过 `finalizeSpawn`，见 `SummonCommand.java:51-68`），
+不是 bug。排查时若只看带 NBT 的写法会误判为「变种未生效」。
+
+### 30.2 配置热重载（确认无需实现）
+
+NeoForge 1.21.1 的 FML loader 4.0.41 已自带文件监听：
+
+- `ConfigTracker.openConfig` 默认注册 `FileWatcher`（`DISABLE_CONFIG_WATCHER` 默认 false）
+- 文件变动 → `ConfigWatcher.run()` → `loadConfig(..., ModConfigEvent.Reloading::new)` → `ModConfig.setConfig`
+- `ModConfigSpec.acceptConfig(...)` 内部调 `afterReload()` → `clearCache()`，下次 `ConfigValue.get()` 重新从磁盘读取
+
+本模组所有配置读取都走 `Config.xxx()` 即时求值、无 `static final` 缓存，消费点（`WeatherFixEvents`、`ScepterRetextureEvents`、`ScepterModels`）每 tick/每帧调用，热重载天然生效。
+
+另外原项目的 `SPEC.acceptConfig(CommentedFileConfig)` 在 NeoForge 21.1 **签名不匹配、无法编译**（21.1 是 `acceptConfig(IConfigSpec.ILoadedConfig)`），照搬会失败。
+
+**结论：不迁移 `ConfigReloadEvents`，不新增轮询代码。** 若将来需要「配置变更后主动重烘焙模型」，可监听 `ModConfigEvent.Reloading`。
