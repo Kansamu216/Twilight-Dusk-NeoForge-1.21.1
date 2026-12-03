@@ -740,12 +740,14 @@ agents 核对时发现：`SpearKineticHitMixin` 原本被遗漏，导致 `Knight
 
 ### 21.1 仍未修复的审查项
 
-- `PlayerEvents` 死亡保留标签逻辑尚未迁移，`kept_on_death` 标签目前为空。属于功能缺失，待下一批补
-- `GoblinDruid` 显式 SpawnPlacement 尚未补，当前无对应 biome spawn JSON，影响待运行期确认
+- ~~`PlayerEvents` 死亡保留标签逻辑尚未迁移~~ → **已迁移**（`PlayerEvent.Clone` + `ModTags.KEPT_ON_DEATH`），服务器启动 0 错误
+- ~~`GoblinDruid` 显式 SpawnPlacement 尚未补~~ → **已补**（`GoblinDruid::checkDruidSpawnRules`）
 - Curios 9.5.1 的废弃属性回调是否仍被内部读取，需客户端佩戴勋章观察属性值
 - Lootr filler 是否在真实 Boss 开箱时调用，需击杀 Boss 实测
 - 长矛冲锋、战锤暴击、附魔穿透、幻影箭半重力中，除箭护甲穿透外仍需真人操作验证
-- `FreeRotationModel`、权杖 3D 特殊显示、CasketFinalForm 等整块功能仍跳过
+- `FreeRotationModel`、权杖 3D 特殊显示整块功能仍跳过（Forge 专有模型 API）
+- `CasketFinalForm`：仅被两个未迁移的骨灰盒 Mixin 使用；1.21.1 暮色森林骨灰盒已原生具备对应行为，本接口无独立价值，**不迁移**
+- `PhantomKnightRenderEvents` **已迁移**（渲染时临时替换幻影武器、渲染后恢复），客户端 0 错误、20 个 Mixin 注入
 
 ### 21.2 静态审查中确认正常的范围
 
