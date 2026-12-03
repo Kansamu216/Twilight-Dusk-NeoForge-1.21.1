@@ -2,7 +2,7 @@
   "type": "minecraft:blasting",
   "category": "misc",
   "ingredient": {
-    "tag": "twilightforest:phantom_armor"
+    "tag": "twilight_dusk:phantom_armor"
   },
   "result": {
     "id": "twilight_dusk:phantom_armor_plate",

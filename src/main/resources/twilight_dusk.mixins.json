@@ -6,6 +6,7 @@
   "refmap": "twilight_dusk.refmap.json",
   "mixins": [
     "IceBlockMixin",
+    "InventoryDropAllMixin",
     "KnightArrowArmorMixin",
     "KnightArrowEnchantmentMixin",
     "KnightArrowPlayerArmorMixin",

@@ -950,3 +950,31 @@ Maze Gel  has the following entity data: "twilight_dusk:maze_gel"   ← 本模�
 ```
 
 两者同时产出，证明：① 凝胶物品已正确注册并进入掉落；② 未覆盖 TF 原生掉落，符合「额外加成」的原设计。
+
+
+---
+
+## 二十六、P0 阻断项修复记录
+
+### 26.1 P0-2 幻影装备链（已修复）
+
+- **根因**：`phantom_armor_plate.json` 的 ingredient 指向 `twilightforest:phantom_armor`，该标签在 TF 1.21.1 **不存在**；原项目用的是本模组标签 `twilight_dusk:phantom_armor`，该文件未迁移。
+- **改动**：新建 `data/twilight_dusk/tags/item/phantom_armor.json`（`twilightforest:phantom_helmet` + `phantom_chestplate`），配方指回 `twilight_dusk:phantom_armor`。
+- **验证**：`phantom_armor_tag_size=2`、`blastingMatched=true`（用 `phantom_helmet` 能匹配到该熔炼配方）。
+- **下游**：`phantom_ingot` / `phantom_sword` / `phantom_pickaxe` / `phantom_axe` / `phantom_knight_spear` 的引用静态核对全部指向已注册物品。
+
+### 26.2 P0-3 / P0-4 工具修复材料（已修复）
+
+- **根因**：TF 的锭标签在 **`c:`** 命名空间（`c:ingots/fiery`、`c:ingots/knightmetal`），而代码写的是 `twilightforest:` 命名空间下不存在的标签。
+- **改动**：`ModTiers.java:24` → `c:ingots/fiery`；`ModTiers.java:46` → `c:ingots/knightmetal`。
+- **验证**：`TIERS fiery=twilightforest:fiery_ingot x1`、`knightmetal=twilightforest:knightmetal_ingot x1`、`phantom=twilight_dusk:phantom_ingot x1` —— 三者修复材料均非空。
+
+### 26.3 P0-5 kept_on_death（已修复）
+
+- **根因**：原版 `Player.dropEquipment` → `Inventory.dropAll()` 会把带标签物品也丢掉并清空背包，之后 `PlayerEvent.Clone` 读到的是空背包，功能形同不存在。
+- **改动**：新增 `mixin/InventoryDropAllMixin`（`dropAll` HEAD 取消，逐格掉落的跳过 `kept_on_death`），登记到 common 数组；保留原有 `PlayerEvents`。
+- **验证**（完整两阶段模拟）：
+  - `taggedSurvivedDrop=true` —— 掉落阶段带标签物品保留
+  - `taggedInNewInventory=true` —— 克隆阶段进入新背包
+  - `untaggedGone=true` —— 无标签物品照常掉落、不随重生保留
+- **测试方法学注记**：`FakePlayerFactory.getMinecraft(level)` 对同一 level 返回**同一缓存实例**，且 `PlayerEvent.Clone` 构造器是 `(新玩家, 旧玩家, wasDeath)`（`EventHooks.java:594`）。首次测试因这两点得出假阴性，已修正后复现通过。
