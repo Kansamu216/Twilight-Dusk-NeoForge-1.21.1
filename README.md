@@ -11,7 +11,7 @@ Twilight Dusk 是一个基于 Twilight Forest 的内容扩展项目。本仓库�
 ### 当前状态
 
 核心内容已经迁移完成，并通过构建、专用服务端启动、客户端启动、数据加载、结构生成与多项战斗行为的运行期验证。
-当前版本 `1.3.0-neoforge.1` 已发布，可在 [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases) 下载。
+当前版本 `1.3.0-neoforge.1` 已发布，可在 [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.3.0-neoforge.1) 下载。
 
 | 项目 | 版本 |
 | --- | --- |
@@ -58,7 +58,7 @@ Twilight Dusk 是一个基于 Twilight Forest 的内容扩展项目。本仓库�
 
 1. 安装 Minecraft 1.21.1 与 NeoForge 21.1.209（或更高版本）
 2. 把 The Twilight Forest 和 Curios API 放入 `mods/`
-3. 从 [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases) 下载 `twilight_dusk-1.3.0-neoforge.1.jar` 放入 `mods/`
+3. 从 [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.3.0-neoforge.1) 下载 `twilight_dusk-1.3.0-neoforge.1.jar` 放入 `mods/`
 4. 可选：放入 Lootr（Boss 宝箱独立掉落）或 Jade（塔灵信息框）
 
 ### 构建与运行
@@ -110,7 +110,7 @@ Twilight Dusk is an expansion project for Twilight Forest. This repository conta
 
 The core content has been migrated and verified through compilation, dedicated-server startup, client startup, data loading, structure generation checks, Lootr container tests, and combat runtime tests.
 
-Version `1.3.0-neoforge.1` is released and available on [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases).
+Version `1.3.0-neoforge.1` is released and available on [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.3.0-neoforge.1).
 
 | Component | Version |
 | --- | --- |
@@ -156,7 +156,7 @@ The Lich Tower likewise uses the native Twilight Forest 1.21.1 revamp; this mod 
 
 1. Install Minecraft 1.21.1 and NeoForge 21.1.209 (or newer)
 2. Put The Twilight Forest and Curios API into `mods/`
-3. Download `twilight_dusk-1.3.0-neoforge.1.jar` from [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases) and put it into `mods/`
+3. Download `twilight_dusk-1.3.0-neoforge.1.jar` from [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.3.0-neoforge.1) and put it into `mods/`
 4. Optional: add Lootr (independent Boss chest loot) or Jade (Tower Spirit info box)
 
 ### Build and run
