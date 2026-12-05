@@ -73,12 +73,25 @@ Twilight Dusk 是一个基于 Twilight Forest 的内容扩展项目。本仓库�
 
 构建产物位于 `build/libs/`。
 
+### 1.3.0 更新
+
+同步上游 Twilight Dusk（Forge 1.20.1）2026-12-05 的 5 个提交：
+
+- **荒芜法师**：两阶段 Boss（施法/召唤 → 拔剑近战 + 随机传送），320 生命、魔法抗性、召唤上限、Boss 宝箱；配套荒野弹与腐蚀效果
+- **荒野法师庭院**：新的暮色森林结构，含 16 向恐怖陶瓦、加冕地毯、绳索、邪恶刷怪笼等庭园方块；魔法地图上会标注庭院图标
+- **发夹系统**：荆棘发夹（15% 护甲穿透）与水晶花发夹（魔法减伤/增伤、荆棘反伤），走 Curios 饰品槽
+- **废土系列**：废土之刃、荒芜崩坏者（荆棘/树篱高速挖掘、蜘蛛网不减速）、锻铁、夕光水晶
+- **荒芜法师奖杯**：可放置、可佩戴（头盔槽与 Curios 头饰槽），佩戴时隐藏原版头部
+- **灵挽具重做**：雪原雪怪毛皮挽具在寒冷群系 +25% 速度，娜迦鳞片挽具在暮色森林/森林群系 +25%，塔灵生命与跟随范围同步上调
+- **幻影骑士持矛**：新增持矛冲锋与近距离突刺行为
+
 ### 当前已知事项
 
 - 长矛蓄力与突刺、幻影装备死亡保留、Curios 勋章属性已由真实客户端回归通过
 - 幻影骑士平时只显示手中的武器，冲锋时才现出本体（Twilight Forest 自身行为，非本模组改动）
 - 青蛙在 Twilight Forest 特定生物群系中的变种已经支持，需在游戏内观察贴图表现
-- 权杖 3D 模型、结构生成、Lootr Boss 宝箱和箭矢穿透已经完成运行期验证
+- 权杖 3D 模型、结构生成（含荒野法师庭院）、Lootr Boss 宝箱和箭矢穿透已经完成运行期验证
+- 巫妖塔直接使用 Twilight Forest 1.21.1 的原生重写版，本模组不提供替代实现
 - 少量外围功能和非核心外观仍有版本差异
 
 详细信息见 [docs/PORTING-STATUS.md](docs/PORTING-STATUS.md) 和 [docs/CONTENT-AUDIT.md](docs/CONTENT-AUDIT.md)。
@@ -158,12 +171,25 @@ Requires JDK 21.
 
 Build outputs are written to `build/libs/`.
 
+### 1.3.0 Changes
+
+Syncs the five upstream Twilight Dusk (Forge 1.20.1) commits from 2026-12-05:
+
+- **Deglus**: two-phase boss (casting/summoning → sword melee with random teleport), 320 HP, magic resistance, summon caps and a Boss chest; adds Wildmancer Bolt and the Corrosion effect
+- **Wildmancer Courtyard**: a new Twilight Forest structure with 16-way terrorcotta, Coronation Carpet, Rope and Sinister Spawner decor; marked with its own icon on the magic map
+- **Hairpins**: Thorny (15% armor penetration) and Crystal Flower (magic resistance, magic damage bonus, thorns), equipped through Curios
+- **Wasteland set**: Wasteland Blade, Wasteland Destroyer (fast thorns/hedge breaking, no cobweb slowdown), Forged Steel, Sunset Crystal
+- **Deglus Trophy**: placeable and wearable (helmet slot and Curios head slot), hides the vanilla head model while worn
+- **Spirit Harness rework**: Alpha Yeti Fur harness gives +25% speed in cold biomes, Naga Scale harness in the Twilight Forest or forests; Tower Spirit health and follow range raised
+- **Phantom Knight spear**: charge and close-range thrust behaviors
+
 ### Known items
 
 - Spear charging and jab attacks, phantom equipment death retention and Curios medal attributes have been regression-tested on a real client
 - Phantom Knights only show their held weapon while idle and reveal their body when charging (Twilight Forest behavior, not a port change)
 - Dusk Frog variants are implemented for Twilight Forest biomes and should be visually checked in game
-- 3D scepters, structure generation, Lootr Boss Chests and arrow penetration have been verified at runtime
+- 3D scepters, structure generation (including the Wildmancer Courtyard), Lootr Boss Chests and arrow penetration have been verified at runtime
+- The Lich Tower uses the native Twilight Forest 1.21.1 revamp; this mod ships no replacement
 - A small number of peripheral behaviors and visual details still differ across versions
 
 See [docs/PORTING-STATUS.md](docs/PORTING-STATUS.md) and [docs/CONTENT-AUDIT.md](docs/CONTENT-AUDIT.md) for details.
