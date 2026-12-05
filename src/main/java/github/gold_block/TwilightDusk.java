@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 
 import github.gold_block.registry.ModBlocks;
 import github.gold_block.registry.ModBlockEntities;
+import github.gold_block.registry.ModMapDecorations;
 import github.gold_block.registry.ModItems;
 import github.gold_block.registry.ModSounds;
 import github.gold_block.registry.ModCreativeTabs;
@@ -34,6 +35,7 @@ public final class TwilightDusk {
     public TwilightDusk(IEventBus modEventBus, ModContainer modContainer) {
         ModBlocks.BLOCKS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
+        ModMapDecorations.DECORATION_TYPES.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
         ModSounds.SOUND_EVENTS.register(modEventBus);
         ModCreativeTabs.TABS.register(modEventBus);

@@ -99,13 +99,46 @@ Forge API 代码改写成 NeoForge（`PieceBeardifierModifier`、`TFStructureHel
 
 ## 未移植（剩余）
 
-1. **庭院魔法地图标记**：1.20.1 的 `TFMagicMapData` / `TFLandmark` 在 Twilight Forest 1.21.1
-   已被移除（`LegacyLandmarkPlacements` 迁到 `twilightforest.util.landmarks`，
-   但魔法地图数据类不再存在），需要按新的地图数据体系重写
-2. **`PhantomSpearMoveMixin`**（幻影骑士持矛冲锋）：需要把 `KnightSpearItem` 的 `sweep` /
-   `mobStab` 提升为公开 API，属打磨项
-3. **`SpawnerBlockEntityTypeMixin` 之外的地图/刷怪笼类 Mixin**：`MagicMapInventoryTick`、
-   `TFMapDecoration`（均依赖已移除的魔法地图体系，随第 1 项一并处理）
+无。原清单中的两项已在本轮补齐（见下节）。
+
+## 第三轮补齐（同日）
+
+### 1. 庭院魔法地图标记（替代 1.20.1 的三件套）
+
+1.20.1 方案依赖 `TFMagicMapData.tfDecorations` + `TFMapDecoration#render` + `MapItem#inventoryTick`
+三个 Mixin 点；1.21.1 的 TF 已把这些换成数据驱动体系，因此**不需要任何 Mixin**：
+
+| 1.20.1 做法 | 1.21.1 实现 |
+| --- | --- |
+| `TFMapDecoration` 固定 `FEATURE_ID` + 手绘 quad | `ModMapDecorations`：注册 `MapDecorationType`（`twilight_dusk:wildmancer_courtyard`），图标走 `assets/twilight_dusk/textures/map/decorations/wildmancer_courtyard.png` |
+| `TFMapDecorationMixin` 拦截渲染 | 无需 Mixin，原版地图渲染器直接读装饰类型 |
+| `MagicMapInventoryTickMixin` 拦截 `MapItem#inventoryTick` | `MagicMapCourtyardEvents`：`PlayerTickEvent.Post` + 40 tick 节流 + 遍历背包找 `MagicMapItem` |
+| `CourtyardMapMarkers` 按地标枚举找庭院 | 直接用结构集的 `StructurePlacement#isStructureChunk` 判定候选，再校验 `structure.biomes().contains(level.getBiome(center))`；写入用 `TFMagicMapData#addTFDecoration`（世界坐标，缩放由地图处理） |
+
+验证：`[MAPPROBE] id=twilight_dusk:wildmancer_courtyard present=true assetId=twilight_dusk:wildmancer_courtyard`（装饰类型注册表 51 项），探针已删除。
+
+### 2. `PhantomSpearMoveMixin`（幻影骑士持矛冲锋）
+
+先补齐 `KnightSpearItem` 的两个公开入口（1.20.1 原项目本就是 public）：
+
+- `public static List<Entity> sweep(LivingEntity, AttackReach, Predicate<Entity>)`（原为 private）
+- `public boolean mobStab(LivingEntity attacker, Entity target, float damage)`（新增：单目标、无附魔加成、
+  用 `SUPPRESSED_KNOCKBACK_TARGET` 抑制矛自身击退后手补 `KNOCKBACK_BASE`）
+
+随后移植 `PhantomSpearMoveMixin`：`@Inject` 到 `PhantomUpdateFormationAndMoveGoal#tick` 尾部，
+持矛冲锋时保持 2.2 格站位、举矛蓄力、接触或扫掠命中；冷却 20 tick。
+
+验证：客户端日志确认 `Mixing PhantomSpearMoveMixin ... into twilightforest.entity.ai.goal.PhantomUpdateFormationAndMoveGoal`。
+
+### 本轮验证汇总
+
+| 检查 | 结果 |
+| --- | --- |
+| `./gradlew build` | 通过 |
+| `./gradlew runServer` | `Done`，0 ERROR |
+| `./gradlew runClient` | 到主界面，模型/纹理缺失 0，0 ERROR |
+| Mixin 注入 | `PhantomSpearMoveMixin` → `PhantomUpdateFormationAndMoveGoal` 成功 |
+| 地图装饰注册 | `present=true`、assetId 正确 |
 
 已决策不做：
 

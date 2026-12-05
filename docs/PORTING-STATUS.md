@@ -101,12 +101,13 @@
 
 ## 待迁移模块
 
-按计划顺序：
+无。以下两项已补齐（2026-12-05 第三轮）：
 
-1. **庭院魔法地图标记**：Twilight Forest 1.21.1 已移除 `TFMagicMapData` / `TFLandmark`，
-   需按新的地图数据体系重写；`MagicMapInventoryTick` / `TFMapDecoration` 两个 Mixin 随此一并处理
-2. **`PhantomSpearMoveMixin`**（幻影骑士持矛冲锋）：需先把 `KnightSpearItem` 的 `sweep` /
-   `mobStab` 提升为公开 API，属打磨项
+- **庭院魔法地图标记**：改用 1.21.1 数据驱动的 `MapDecorationType`（`twilight_dusk:wildmancer_courtyard`
+  + `textures/map/decorations/wildmancer_courtyard.png`）与 `PlayerTickEvent.Post` 节流扫描，
+  **不再需要** `TFMapDecorationMixin` / `MagicMapInventoryTickMixin` 两件套
+- **`PhantomSpearMoveMixin`**：已把 `KnightSpearItem#sweep` 提升为 public 并新增 `mobStab`，
+  幻影骑士持矛冲锋逻辑移植完成并验证注入
 
 已决策不做：
 
@@ -218,7 +219,7 @@
 
 - P0 阻断项：已清零。
 - `runServer`：真实启动通过，0 ERROR，数据解析错误为 0。
-- `runClient`：模型加载失败为 0、缺失贴图为 0；`twilight_dusk.mixins.json` 声明 31 个 Mixin（21 公共 + 10 客户端），声明与文件一一对应（无悬空、无遗漏）。
+- `runClient`：模型加载失败为 0、缺失贴图为 0；`twilight_dusk.mixins.json` 声明 32 个 Mixin（22 公共 + 10 客户端），声明与文件一一对应（无悬空、无遗漏）。
 - 结构：grave/library/cave 已在暮色森林维度用 RCON 定位，结构内部已探测到实体方块；`wildmancer_courtyard` 已通过运行时探针确认注册与放置（`placements=1`、`LandmarkGridPlacement`），探针随后删除。
 - Lootr：Boss 箱已实机生成，`BossItems` 填充与权杖替换已验证。
 - Curios：勋章属性已改用 9.5.1 的 `CURIO_ATTRIBUTE_MODIFIERS` 数据组件，佩戴后的属性面板已由真机确认正确。

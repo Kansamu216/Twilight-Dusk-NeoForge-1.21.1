@@ -236,6 +236,41 @@ public class KnightSpearItem extends SwordItem {
         return store.computeIfAbsent(player, key -> new Object2LongOpenHashMap<>());
     }
 
+    /**
+     * 生物（幻影骑士等）持矛突刺：单目标、无附魔加成、带固定击退。
+     *
+     * <p>对齐 Twilight Dusk 原项目 {@code item/KnightSpearItem#mobStab}。
+     * 突刺期间用 {@link #SUPPRESSED_KNOCKBACK_TARGET} 抑制矛自身的击退拦截，
+     * 末尾再手动施加 {@link #KNOCKBACK_BASE} 距离的击退，保证手感与服务端一致。</p>
+     */
+    public boolean mobStab(LivingEntity attacker, Entity target, float damage) {
+        if (!target.isPickable() || !target.isAlive() || target.isSpectator()) {
+            return false;
+        }
+        DamageSource source = attacker.damageSources().mobAttack(attacker);
+        Entity previousTarget = SUPPRESSED_KNOCKBACK_TARGET.get();
+        SUPPRESSED_KNOCKBACK_TARGET.set(target);
+        boolean hurt;
+        try {
+            hurt = target.hurt(source, damage);
+        } finally {
+            if (previousTarget == null) {
+                SUPPRESSED_KNOCKBACK_TARGET.remove();
+            } else {
+                SUPPRESSED_KNOCKBACK_TARGET.set(previousTarget);
+            }
+        }
+        if (!hurt) {
+            return false;
+        }
+        attacker.setLastHurtMob(target);
+        if (target instanceof LivingEntity livingTarget) {
+            float yaw = attacker.getYRot() * Mth.DEG_TO_RAD;
+            livingTarget.knockback(KNOCKBACK_BASE, Mth.sin(yaw), -Mth.cos(yaw));
+        }
+        return true;
+    }
+
     public boolean stab(Player attacker, Entity target, float damage,
                         boolean dealsDamage, boolean dealsKnockback, boolean dismounts) {
         if (!target.isPickable() || !target.isAlive() || target.isSpectator()) {
@@ -312,7 +347,7 @@ public class KnightSpearItem extends SwordItem {
         return true;
     }
 
-    private static List<Entity> sweep(LivingEntity attacker, AttackReach reach, Predicate<Entity> filter) {
+    public static List<Entity> sweep(LivingEntity attacker, AttackReach reach, Predicate<Entity> filter) {
         Level level = attacker.level();
         Vec3 look = attacker.getLookAngle();
         Vec3 eye = attacker.getEyePosition();
