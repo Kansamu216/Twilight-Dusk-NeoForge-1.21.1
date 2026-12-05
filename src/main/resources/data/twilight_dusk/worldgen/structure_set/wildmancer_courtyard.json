@@ -1,0 +1,11 @@
+{
+  "placement": {
+    "type": "twilightforest:landmark_grid"
+  },
+  "structures": [
+    {
+      "structure": "twilight_dusk:wildmancer_courtyard",
+      "weight": 1
+    }
+  ]
+}

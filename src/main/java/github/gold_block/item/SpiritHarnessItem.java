@@ -19,10 +19,29 @@ import net.minecraft.world.phys.AABB;
  */
 public class SpiritHarnessItem extends Item {
     private final DyeColor color;
+    private final String texture;
 
     public SpiritHarnessItem(DyeColor color, Properties properties) {
+        this(color, color.getName(), properties);
+        registerDispenserBehavior();
+    }
+
+    /**
+     * 上游 2026-12 重做后的挽具：只保留材质名（alpha_yeti_fur / naga_scale），
+     * 不再用 16 色染料。渲染层按材质名取 {@code <texture>_harness.png}。
+     */
+    public SpiritHarnessItem(String texture, Properties properties) {
+        this(null, texture, properties);
+        registerDispenserBehavior();
+    }
+
+    private SpiritHarnessItem(DyeColor color, String texture, Properties properties) {
         super(properties);
         this.color = color;
+        this.texture = texture;
+    }
+
+    private void registerDispenserBehavior() {
         DispenserBlock.registerBehavior(this, new DefaultDispenseItemBehavior() {
             @Override
             protected ItemStack execute(BlockSource source, ItemStack stack) {
@@ -40,6 +59,12 @@ public class SpiritHarnessItem extends Item {
         });
     }
 
+    /** 材质名，渲染层用 {@code <texture>_harness.png}。 */
+    public String texture() {
+        return texture;
+    }
+
+    /** 16 色挽具的颜色；上游新增的材质挽具返回 null。 */
     public DyeColor color() {
         return color;
     }

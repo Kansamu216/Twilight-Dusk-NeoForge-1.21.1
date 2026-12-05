@@ -42,6 +42,21 @@ public final class Config {
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
+    /** 荒芜法师的最大生命值（默认 320）。 */
+    public static final ModConfigSpec.DoubleValue DEGLUS_MAX_HEALTH = BUILDER
+            .comment("荒芜法师的最大生命值。")
+            .defineInRange("deglus_max_health", 320.0D, 1.0D, 10000.0D);
+
+    /** 荒芜法师的近战伤害（默认 8）。 */
+    public static final ModConfigSpec.DoubleValue DEGLUS_ATTACK_DAMAGE = BUILDER
+            .comment("荒芜法师的近战伤害。")
+            .defineInRange("deglus_attack_damage", 8.0D, 0.0D, 1000.0D);
+
+    /** 荒野弹伤害（默认 6）。 */
+    public static final ModConfigSpec.DoubleValue DEGLUS_SPELL_DAMAGE = BUILDER
+            .comment("荒野弹的魔法伤害。")
+            .defineInRange("deglus_spell_damage", 6.0D, 0.0D, 1000.0D);
+
     private Config() {
     }
 
@@ -63,8 +78,19 @@ public final class Config {
         return read(SCEPTER_3D_WORLD);
     }
 
-    /** 配置尚未加载时退回默认值，避免模型烘焙早期读到 null */
-    private static boolean read(final ModConfigSpec.BooleanValue option) {
+    public static double deglusMaxHealth() {
+        return SPEC.isLoaded() ? DEGLUS_MAX_HEALTH.get() : DEGLUS_MAX_HEALTH.getDefault();
+    }
+
+    public static double deglusAttackDamage() {
+        return SPEC.isLoaded() ? DEGLUS_ATTACK_DAMAGE.get() : DEGLUS_ATTACK_DAMAGE.getDefault();
+    }
+
+    public static float deglusSpellDamage() {
+        return SPEC.isLoaded() ? DEGLUS_SPELL_DAMAGE.get().floatValue() : DEGLUS_SPELL_DAMAGE.getDefault().floatValue();
+    }
+
+    /** 配置尚未加载时退回默认值，避免模型烘焙早期读到 null */    private static boolean read(final ModConfigSpec.BooleanValue option) {
         Boolean value = SPEC.isLoaded() ? option.get() : null;
         return value != null ? value : option.getDefault();
     }

@@ -41,6 +41,8 @@ public final class LandmarkVarietyPicker {
         int regionOffsetZ = Math.abs((chunkZ + 64 >> 4) % 8);
 
         // 每 2048x2048 区域中心附近固定生成两座巫妖塔
+        // （此处仅复刻 Twilight Forest 自身的特殊槽位规则，便于本模组三个遗迹避开该槽位；
+        //   巫妖塔实体结构由 Twilight Forest 提供，本模组不实现）
         if ((regionOffsetX == 4 && regionOffsetZ == 5) || (regionOffsetX == 4 && regionOffsetZ == 3)) {
             return TFStructures.LICH_TOWER;
         }

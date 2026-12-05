@@ -25,6 +25,11 @@ public final class ModStructures {
     public static final DeferredHolder<StructureType<?>, StructureType<RuinsStructure>> RUINS =
             STRUCTURE_TYPES.register("ruins", () -> () -> RuinsStructure.CODEC);
 
+    /** 荒野法师庭院：固定偏移的大型地表结构，与遗迹结构分开以免影响既有三结构。 */
+    public static final DeferredHolder<StructureType<?>, StructureType<github.gold_block.worldgen.CourtyardStructure>>
+            COURTYARD = STRUCTURE_TYPES.register("courtyard",
+            () -> () -> github.gold_block.worldgen.CourtyardStructure.CODEC);
+
     /** 在地标网格中抽选中型矿山候选位置的结构集分布规则。 */
     public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<MediumHillFrequencyPlacement>> MEDIUM_HILL_FREQUENCY =
             STRUCTURE_PLACEMENT_TYPES.register("medium_hill_frequency",

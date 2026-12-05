@@ -46,6 +46,7 @@ public final class ModEntityEvents {
         event.put(ModEntities.STRONGHOLD_SLIME.get(), StrongholdSlime.createAttributes().build());
         event.put(ModEntities.LOYAL_ABAI.get(), twilightforest.entity.monster.LoyalZombie.registerAttributes().build());
         event.put(ModEntities.GOBLIN_DRUID.get(), GoblinDruid.createAttributes().build());
+        event.put(ModEntities.DEGLUS.get(), github.gold_block.entity.Deglus.createAttributes().build());
     }
 
     private static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {

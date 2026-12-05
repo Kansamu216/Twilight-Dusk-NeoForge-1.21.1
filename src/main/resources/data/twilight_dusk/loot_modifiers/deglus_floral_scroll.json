@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "goety"
+    }
+  ],
+  "type": "twilight_dusk:add_item",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "twilight_dusk:entities/deglus"
+    }
+  ],
+  "item": "goety:floral_scroll",
+  "count": 1
+}

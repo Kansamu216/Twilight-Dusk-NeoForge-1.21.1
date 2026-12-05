@@ -25,6 +25,8 @@ public class ModClientEvents {
         event.registerLayerDefinition(TowerSpiritRenderer.LAYER, TowerSpiritModel::createBodyLayer);
         event.registerLayerDefinition(TowerSpiritRenderer.BABY_LAYER, TowerSpiritModel::createBabyBodyLayer);
         event.registerLayerDefinition(SpiritHarnessLayer.LAYER, SpiritHarnessLayer::createLayer);
+        event.registerLayerDefinition(DeglusRenderer.LAYER, DeglusModel::createBodyLayer);
+        event.registerLayerDefinition(DeglusTrophyRenderer.HEAD_LAYER, DeglusTrophyModel::createHeadLayer);
     }
 
     @SubscribeEvent
@@ -41,13 +43,24 @@ public class ModClientEvents {
         event.registerEntityRenderer(ModEntities.LOYAL_ABAI.get(), LoyalAbaiRenderer::new);
         event.registerEntityRenderer(ModEntities.BURST_BOLT.get(),
                 ctx -> new CustomProjectileTextureRenderer(ctx, BURST_BOLT_TEXTURE));
+        event.registerEntityRenderer(ModEntities.DEGLUS.get(), DeglusRenderer::new);
+        event.registerEntityRenderer(ModEntities.WILDMANCER_BOLT.get(),
+                ctx -> new CustomProjectileTextureRenderer(ctx, WILDMANCER_BOLT_TEXTURE));
+        event.registerBlockEntityRenderer(github.gold_block.registry.ModBlockEntities.DEGLUS_TROPHY.get(),
+                DeglusTrophyRenderer::new);
     }
 
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> ItemBlockRenderTypes.setRenderLayer(ModBlocks.DUSK_FROGSPAWN.get(), RenderType.cutout()));
+        event.enqueueWork(() -> top.theillusivec4.curios.api.client.CuriosRendererRegistry.register(
+                github.gold_block.registry.ModItems.DEGLUS_TROPHY.get(),
+                github.gold_block.compat.curios.DeglusTrophyCurioRenderer::new));
     }
 
     private static final ResourceLocation BURST_BOLT_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(TwilightDusk.MODID, "textures/entity/burst_bolt.png");
+    private static final ResourceLocation WILDMANCER_BOLT_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(TwilightDusk.MODID,
+                    "textures/entity/deglus/wildmancer_bolt.png");
 }

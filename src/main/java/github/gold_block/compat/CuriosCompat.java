@@ -42,6 +42,28 @@ public final class CuriosCompat {
                 ModItems.BLAZING_MEDAL.get(), ModItems.KNIGHT_MEDAL.get());
         event.registerItem(CuriosCapability.ITEM, (stack, context) -> new TimeWatchCurio(stack),
                 ModItems.TIME_WATCH.get());
+        // 荒芜法师奖杯：仅 head 槽可佩戴。
+        event.registerItem(CuriosCapability.ITEM, (stack, context) -> new TrophyCurio(stack),
+                ModItems.DEGLUS_TROPHY.get());
+    }
+
+    /** 奖杯头饰：只允许放进 head 槽。 */
+    private static final class TrophyCurio implements ICurio {
+        private final ItemStack stack;
+
+        private TrophyCurio(ItemStack stack) {
+            this.stack = stack;
+        }
+
+        @Override
+        public ItemStack getStack() {
+            return this.stack;
+        }
+
+        @Override
+        public boolean canEquip(SlotContext slotContext) {
+            return "head".equals(slotContext.identifier());
+        }
     }
 
     /** 勋章：按物品类型提供护甲/韧性/攻击/生命加成，暮初勋章额外提供生命恢复。 */

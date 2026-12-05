@@ -57,6 +57,27 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STRONGHOLD_SLIME_SPAWN_EGG.get());
                         output.accept(ModItems.TOWER_SPIRIT_SPAWN_EGG.get());
                         ModItems.SPIRIT_HARNESSES.values().forEach(harness -> output.accept(harness.get()));
+                        // 2026-12 上游同步：荒芜法师与废土系列
+                        output.accept(ModItems.WASTELAND_BLADE.get());
+                        output.accept(ModItems.WASTELAND_DESTROYER.get());
+                        output.accept(ModItems.FORGED_STEEL.get());
+                        output.accept(ModItems.SUNSET_CRYSTAL.get());
+                        output.accept(ModItems.THORNY_HAIRPIN.get());
+                        output.accept(ModItems.CRYSTAL_FLOWER_HAIRPIN.get());
+                        output.accept(ModItems.TERRORCOTTA_ARCS.get());
+                        output.accept(ModItems.TERRORCOTTA_CURVES.get());
+                        output.accept(ModItems.TERRORCOTTA_LINES.get());
+                        output.accept(ModItems.CORONATION_CARPET.get());
+                        output.accept(ModItems.SINISTER_SPAWNER.get());
+                        output.accept(ModItems.ROPE.get());
+                        output.accept(ModItems.WILDMANCER_SPAWNER.get());
+                        output.accept(ModItems.DEGLUS_TROPHY.get());
+                        output.accept(ModItems.DEGLUS_SPAWN_EGG.get());
+                        output.accept(ModItems.SMALL_BLACK_CARP_SPAWN_EGG.get());
+                        output.accept(ModItems.GLOW_COD_SPAWN_EGG.get());
+                        output.accept(ModItems.JELLYFISH_SPAWN_EGG.get());
+                        output.accept(ModItems.ALPHA_YETI_FUR_HARNESS.get());
+                        output.accept(ModItems.NAGA_SCALE_HARNESS.get());
                     })
                     .build());
 

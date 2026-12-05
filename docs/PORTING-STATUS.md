@@ -103,23 +103,22 @@
 
 按计划顺序：
 
-1. **物品行为与战斗系统**（下一个阶段，顺序见 CONTENT-AUDIT 第九节）
-2. **暮光青蛙自定义 AI**：原项目 `DuskFrogAi` 是整份 `FrogAi` 拷贝，且繁殖物品依赖 `TFBlocks.FIREFLY` / `TFBlocks.CICADA`。本轮受「不得引入旧 Twilight Forest import」约束，改为下一轮先实现自有物品标签 `#twilight_dusk:frog_food` 与对应 `SensorType`，再接入 Brain
-2. **青蛙变种**：swamp / lake / labyrinth，需要 Twilight Forest 生物群系与结构判定，计划以隔离接口 `TwilightForestBiomeAccess` 实现，缺省回退到 swamp
-3. **其余实体**：地牢史莱姆、哥布林德鲁伊、高塔乐魂、忠诚的阿白（均依赖 Twilight Forest 内部类）
-4. **投射物**：骑士箭、幻影骑士箭、炎爆弹
-5. **物品行为**：工具、武器、权杖、勋章、怀表、Spirit Harness
-6. **战斗系统**：伤害事件、护甲穿透、眩晕效果
-7. **Boss 联动**：巫妖、幻影骑士、雪女王
-8. **结构与世界生成**
-9. **Loot 系统**：Forge Global Loot Modifier 需改写为数据包或 NeoForge 方案
-10. **客户端**：渲染器、模型、GUI、动画
-11. **Mixin**：约 30 个，需逐个核对 1.21.1 目标签名
-12. **兼容层**：Lootr、Curios、Jade、JEI
+1. **庭院魔法地图标记**：Twilight Forest 1.21.1 已移除 `TFMagicMapData` / `TFLandmark`，
+   需按新的地图数据体系重写；`MagicMapInventoryTick` / `TFMapDecoration` 两个 Mixin 随此一并处理
+2. **`PhantomSpearMoveMixin`**（幻影骑士持矛冲锋）：需先把 `KnightSpearItem` 的 `sweep` /
+   `mobStab` 提升为公开 API，属打磨项
+
+已决策不做：
+
+- **巫妖塔结构**：Twilight Forest 1.21.1 原生已完整包含重写版巫妖塔（21 类 / 182 NBT / 结构集），
+  本模组**不提供任何替代实现**，也不迁移原项目 `world/structure/lich` 的副本。
+  证据与版本对比见 [LICH-TOWER-RESEARCH.md](LICH-TOWER-RESEARCH.md)。
 
 ## 已知差异与风险
 
 | 项 | 说明 |
+| --- | --- |
+| 巫妖塔 | 直接使用 Twilight Forest 1.21.1 原生结构；不要在本仓库新增 `lich_tower` 结构集或模板副本，否则会与其结构重复生成 |
 | --- | --- |
 | `finalizeSpawn` | 1.21.1 为 4 参数，已移除 1.20.1 的 `CompoundTag` 参数 |
 | `Animal` 包路径 | 1.21.1 为 `net.minecraft.world.entity.animal.Animal`，不再位于 `world.entity` |
@@ -219,14 +218,14 @@
 
 - P0 阻断项：已清零。
 - `runServer`：真实启动通过，0 ERROR，数据解析错误为 0。
-- `runClient`：模型加载失败为 0、缺失贴图为 0；`twilight_dusk.mixins.json` 声明 26 个 Mixin（16 公共 + 10 客户端），客户端实测注入 24 个，服务端实测 16 个。
-- 结构：grave/library/cave 已在暮色森林维度用 RCON 定位，结构内部已探测到实体方块。
+- `runClient`：模型加载失败为 0、缺失贴图为 0；`twilight_dusk.mixins.json` 声明 31 个 Mixin（21 公共 + 10 客户端），声明与文件一一对应（无悬空、无遗漏）。
+- 结构：grave/library/cave 已在暮色森林维度用 RCON 定位，结构内部已探测到实体方块；`wildmancer_courtyard` 已通过运行时探针确认注册与放置（`placements=1`、`LandmarkGridPlacement`），探针随后删除。
 - Lootr：Boss 箱已实机生成，`BossItems` 填充与权杖替换已验证。
 - Curios：勋章属性已改用 9.5.1 的 `CURIO_ATTRIBUTE_MODIFIERS` 数据组件，佩戴后的属性面板已由真机确认正确。
 - 长矛已由真实客户端确认：左键突刺有伤害、右键架矛可蓄力命中；「无投掷/无脱手」为原作设计（见 CONTENT-AUDIT 31）。
 - 幻影装备死亡保留已由真机确认：死亡后四件装备留在背包，重生后 GUI 可见。
 - 幻影骑士：手持武器外观已确认（主手为 `twilight_dusk:phantom_sword/axe/pickaxe`，`ItemInHandLayer` 正常挂载）；本体仅在冲锋阵型渲染属暮色森林自身行为，见 CONTENT-AUDIT 33。
-- 发布：`v1.2.0-neoforge.1`（[Release](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.2.0-neoforge.1)），产物 `twilight_dusk-1.2.0-neoforge.1.jar`，由 CI 在最终提交上构建，与本地 `build/libs/` 产物一致性已按 sha256 核对。
+- 发布：当前工作副本版本 `1.3.0-neoforge.1`，产物 `twilight_dusk-1.3.0-neoforge.1.jar`（本地 `build/libs/` 构建通过，含荒芜法师与荒野法师庭院内容）。上一版 `v1.2.0-neoforge.1` 已发布在 [Release](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.2.0-neoforge.1)，本轮变更尚未推送。
 - 明确未迁移：药水瓶、骨灰盒、Charm（TF 1.21.1 已原生具备），权杖特殊显示已迁移，`FreeRotationModel` 不再是阻塞。
 
 

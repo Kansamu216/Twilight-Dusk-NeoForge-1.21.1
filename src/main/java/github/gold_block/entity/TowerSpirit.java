@@ -1,10 +1,14 @@
 package github.gold_block.entity;
 
+import github.gold_block.TwilightDusk;
 import github.gold_block.item.SpiritHarnessItem;
 import github.gold_block.registry.ModEntities;
+import github.gold_block.registry.ModItems;
 import github.gold_block.registry.ModSounds;
+import github.gold_block.registry.ModTags;
 import java.util.Comparator;
 import java.util.EnumSet;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -77,8 +81,9 @@ public class TowerSpirit extends Animal {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return createMobAttributes().add(Attributes.MAX_HEALTH, 20.0)
-                .add(Attributes.FOLLOW_RANGE, 16.0).add(Attributes.FLYING_SPEED, 0.05)
+        // 上游 2026-12 调整：生命 20 → 30，跟随 16 → 64。
+        return createMobAttributes().add(Attributes.MAX_HEALTH, 30.0)
+                .add(Attributes.FOLLOW_RANGE, 64.0).add(Attributes.FLYING_SPEED, 0.05)
                 .add(Attributes.MOVEMENT_SPEED, 0.05);
     }
 
@@ -157,7 +162,7 @@ public class TowerSpirit extends Animal {
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
-        return EntityDimensions.scalable(isBaby() ? 0.95F : 4.0F, isBaby() ? 0.95F : 4.0F);
+        return EntityDimensions.scalable(isBaby() ? 0.95F : 4.0F, isBaby() ? 0.95F : 5.0F);
     }
 
     @Override
@@ -200,8 +205,45 @@ public class TowerSpirit extends Animal {
         return getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof SpiritHarnessItem;
     }
 
+    /** 挽具材质名（alpha_yeti_fur / naga_scale / 16 色的颜色名），无挽具时返回空串。 */
+    public String getHarnessTexture() {
+        if (!hasHarness()) {
+            return "";
+        }
+        SpiritHarnessItem harness = (SpiritHarnessItem) getItemBySlot(EquipmentSlot.CHEST).getItem();
+        String texture = harness.texture();
+        return texture == null ? "" : texture;
+    }
+
+    /** 旧 16 色挽具的颜色 id；材质挽具返回 -1。 */
     public int getHarnessColor() {
-        return hasHarness() ? ((SpiritHarnessItem) getItemBySlot(EquipmentSlot.CHEST).getItem()).color().getId() : -1;
+        if (!hasHarness()) {
+            return -1;
+        }
+        net.minecraft.world.item.DyeColor color =
+                ((SpiritHarnessItem) getItemBySlot(EquipmentSlot.CHEST).getItem()).color();
+        return color == null ? -1 : color.getId();
+    }
+
+    /**
+     * 挽具的速度加成倍率。
+     *
+     * <p>对齐上游 2026-12 的挽具重做：雪原雪怪毛皮挽具在寒冷生物群系 +25%，
+     * 娜迦鳞片挽具在暮色森林维度或森林群系 +25%。</p>
+     */
+    public float harnessSpeedScale() {
+        ItemStack harness = getItemBySlot(EquipmentSlot.CHEST);
+        if (!(harness.getItem() instanceof SpiritHarnessItem)) {
+            return 1.0F;
+        }
+        if (harness.is(ModItems.ALPHA_YETI_FUR_HARNESS.get())) {
+            return level().getBiome(blockPosition()).is(ModTags.COLD_BIOMES) ? 1.25F : 1.0F;
+        }
+        if (harness.is(ModItems.NAGA_SCALE_HARNESS.get())) {
+            return level().dimension().location().equals(TwilightDusk.id("twilight_forest"))
+                    || level().getBiome(blockPosition()).is(BiomeTags.IS_FOREST) ? 1.25F : 1.0F;
+        }
+        return 1.0F;
     }
 
     @Override
@@ -348,7 +390,7 @@ public class TowerSpirit extends Animal {
 
     @Override
     protected float getRiddenSpeed(Player player) {
-        return (float) getAttributeValue(Attributes.FLYING_SPEED) * 5 / 3;
+        return (float) (getAttributeValue(Attributes.FLYING_SPEED) * 5 / 3 * harnessSpeedScale());
     }
 
     @Override
@@ -427,7 +469,8 @@ public class TowerSpirit extends Animal {
             return;
         }
         if (this.isControlledByLocalInstance()) {
-            this.moveRelative((float) this.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F, input);
+            this.moveRelative((float) this.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F
+                    * this.harnessSpeedScale(), input);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.91));
         }

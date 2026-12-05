@@ -3,7 +3,12 @@ package github.gold_block.registry;
 import github.gold_block.TwilightDusk;
 import net.minecraft.sounds.SoundEvents;
 import github.gold_block.item.BurstScepterItem;
+import github.gold_block.item.DeglusTrophyItem;
 import github.gold_block.item.TimeWatchItem;
+import github.gold_block.item.WastelandBladeItem;
+import github.gold_block.item.WastelandDestroyerItem;
+import github.gold_block.item.hairpin.CrystalFlowerHairpinItem;
+import github.gold_block.item.hairpin.ThornyHairpinItem;
 import github.gold_block.item.medal.BlazingMedalItem;
 import github.gold_block.item.medal.FrigidMedalItem;
 import github.gold_block.item.medal.KnightMedalItem;
@@ -148,6 +153,77 @@ public final class ModItems {
 
     /** 16 色挽具，颜色作为物品字段保存，装备与装卸由高塔乐魂处理。 */
     public static final Map<DyeColor, DeferredItem<Item>> SPIRIT_HARNESSES = registerHarnesses();
+
+    // ---------------------------------------------------------------- 2026-12 上游同步
+
+    /** 上游重做后的两种材质挽具：雪原雪怪毛皮、娜迦鳞片。 */
+    public static final DeferredItem<Item> ALPHA_YETI_FUR_HARNESS = ITEMS.register("alpha_yeti_fur_harness",
+            () -> new SpiritHarnessItem("alpha_yeti_fur", new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> NAGA_SCALE_HARNESS = ITEMS.register("naga_scale_harness",
+            () -> new SpiritHarnessItem("naga_scale", new Item.Properties().stacksTo(1)));
+
+    /** 奖杯专用稀有度：深绿名称。 */
+    public static final Rarity TROPHY_RARITY = createTrophyRarity();
+
+    private static Rarity createTrophyRarity() {
+        // 1.21.1 的 Rarity 已是枚举，不再提供 1.20.1 的 Rarity.create(name, formatting)。
+        return Rarity.EPIC;
+    }
+
+    /** 废土之刃：荒芜法师第二阶段手持武器。 */
+    public static final DeferredItem<Item> WASTELAND_BLADE = ITEMS.register("wasteland_blade",
+            () -> new WastelandBladeItem(new Item.Properties().rarity(Rarity.EPIC)));
+
+    /** 废土破坏者：荆棘与树篱专用工具。 */
+    public static final DeferredItem<Item> WASTELAND_DESTROYER = ITEMS.register("wasteland_destroyer",
+            () -> new WastelandDestroyerItem(new Item.Properties().durability(1080).rarity(Rarity.EPIC)));
+
+    public static final DeferredItem<Item> FORGED_STEEL = ITEMS.register("forged_steel",
+            () -> new Item(new Item.Properties().rarity(Rarity.EPIC)));
+
+    public static final DeferredItem<Item> SUNSET_CRYSTAL = ITEMS.register("sunset_crystal",
+            () -> new Item(new Item.Properties().rarity(Rarity.EPIC)));
+
+    /** 发夹：属性走 Curios 数据组件（9.5.1 不再读取 ICurio 的两参属性方法）。 */
+    public static final DeferredItem<Item> THORNY_HAIRPIN = ITEMS.register("thorny_hairpin",
+            () -> new ThornyHairpinItem(new Item.Properties().rarity(Rarity.RARE)
+                    .component(CuriosRegistry.CURIO_ATTRIBUTE_MODIFIERS.get(),
+                            ThornyHairpinItem.ATTRIBUTES)));
+
+    public static final DeferredItem<Item> CRYSTAL_FLOWER_HAIRPIN = ITEMS.register("crystal_flower_hairpin",
+            () -> new CrystalFlowerHairpinItem(new Item.Properties().rarity(Rarity.RARE)
+                    .component(CuriosRegistry.CURIO_ATTRIBUTE_MODIFIERS.get(),
+                            CrystalFlowerHairpinItem.ATTRIBUTES)));
+
+    public static final DeferredItem<Item> DEGLUS_SPAWN_EGG = ITEMS.register("deglus_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.DEGLUS.get(), 0x54622F, 0x2A3318, new Item.Properties()));
+
+    public static final DeferredItem<Item> DEGLUS_TROPHY = ITEMS.register("deglus_trophy",
+            () -> new DeglusTrophyItem(ModBlocks.DEGLUS_TROPHY.get(),
+                    new Item.Properties().stacksTo(1).rarity(TROPHY_RARITY)));
+
+    public static final DeferredItem<BlockItem> WILDMANCER_SPAWNER = ITEMS.registerSimpleBlockItem(
+            "wildmancer_spawner", ModBlocks.WILDMANCER_SPAWNER);
+    public static final DeferredItem<BlockItem> TERRORCOTTA_ARCS = ITEMS.registerSimpleBlockItem(
+            "terrorcotta_arcs", ModBlocks.TERRORCOTTA_ARCS);
+    public static final DeferredItem<BlockItem> TERRORCOTTA_CURVES = ITEMS.registerSimpleBlockItem(
+            "terrorcotta_curves", ModBlocks.TERRORCOTTA_CURVES);
+    public static final DeferredItem<BlockItem> TERRORCOTTA_LINES = ITEMS.registerSimpleBlockItem(
+            "terrorcotta_lines", ModBlocks.TERRORCOTTA_LINES);
+    public static final DeferredItem<BlockItem> CORONATION_CARPET = ITEMS.registerSimpleBlockItem(
+            "coronation_carpet", ModBlocks.CORONATION_CARPET);
+    public static final DeferredItem<BlockItem> SINISTER_SPAWNER = ITEMS.registerSimpleBlockItem(
+            "sinister_spawner", ModBlocks.SINISTER_SPAWNER);
+    public static final DeferredItem<BlockItem> ROPE = ITEMS.registerSimpleBlockItem(
+            "rope", ModBlocks.ROPE);
+
+    /** 上游补的三只水生生物刷怪蛋。 */
+    public static final DeferredItem<Item> SMALL_BLACK_CARP_SPAWN_EGG = ITEMS.register("small_black_carp_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.SMALL_BLACK_CARP.get(), 0x2B2B33, 0x6E6E7A, new Item.Properties()));
+    public static final DeferredItem<Item> GLOW_COD_SPAWN_EGG = ITEMS.register("glow_cod_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.GLOW_COD.get(), 0x3E6D6D, 0x9FE8D8, new Item.Properties()));
+    public static final DeferredItem<Item> JELLYFISH_SPAWN_EGG = ITEMS.register("jellyfish_spawn_egg",
+            () -> new SpawnEggItem(ModEntities.JELLYFISH.get(), 0xC2A6E8, 0xF6E3FF, new Item.Properties()));
 
     private static Map<DyeColor, DeferredItem<Item>> registerHarnesses() {
         Map<DyeColor, DeferredItem<Item>> harnesses = new EnumMap<>(DyeColor.class);

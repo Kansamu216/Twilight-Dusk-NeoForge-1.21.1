@@ -11,7 +11,7 @@ Twilight Dusk 是一个基于 Twilight Forest 的内容扩展项目。本仓库�
 ### 当前状态
 
 核心内容已经迁移完成，并通过构建、专用服务端启动、客户端启动、数据加载、结构生成与多项战斗行为的运行期验证。
-当前版本 `1.2.0-neoforge.1` 已发布，可在 [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases) 下载。
+当前版本 `1.3.0-neoforge.1` 已发布，可在 [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases) 下载。
 
 | 项目 | 版本 |
 | --- | --- |
@@ -23,7 +23,7 @@ Twilight Dusk 是一个基于 Twilight Forest 的内容扩展项目。本仓库�
 | Lootr | 1.21.1-1.11.38.127 |
 | Jade | 15.10.2+neoforge |
 | Mod ID | `twilight_dusk` |
-| Mod 版本 | `1.2.0-neoforge.1` |
+| Mod 版本 | `1.3.0-neoforge.1` |
 
 ### 主要内容
 
@@ -35,9 +35,13 @@ Twilight Dusk 是一个基于 Twilight Forest 的内容扩展项目。本仓库�
 - 5 枚勋章、时光怀表和 Curios 饰品槽
 - Lootr Boss 宝箱与战利品填充
 - Jade 高塔塔灵信息框插件
-- 三个世界结构及其结构集、模板池和 NBT 模板
+- 四个世界结构及其结构集、模板池和 NBT 模板（含荒野法师庭院与荒芜法师 Boss）
 - 3D 权杖模型和任意角度模型加载器
 - 炽铁工具、极寒冰镐、高塔摧毁者、娜迦弯刀、灵挽具和迷宫凝胶
+- 荒芜法师、荒野弹、腐蚀效果与可佩戴的荒芜法师奖杯
+- 废土之刃、荒芜崩坏者、锻铁、夕光水晶与两种材质灵挽具
+- 荆棘发夹、水晶花发夹（魔法减伤/增伤与护甲穿透）
+- 恐怖陶瓦、加冕地毯、绳索与邪恶刷怪笼等庭院方块
 - 简体中文和英文语言文件
 
 ### 依赖
@@ -48,12 +52,13 @@ Twilight Dusk 是一个基于 Twilight Forest 的内容扩展项目。本仓库�
 - Jade（可选）
 
 药水瓶、骨灰盒和 Charm 使用 Twilight Forest 1.21.1 的原生实现，没有重复迁移。
+巫妖塔同样直接使用 Twilight Forest 1.21.1 的原生重写版，本模组不提供巫妖塔结构副本。
 
 ### 安装
 
 1. 安装 Minecraft 1.21.1 与 NeoForge 21.1.209（或更高版本）
 2. 把 The Twilight Forest 和 Curios API 放入 `mods/`
-3. 从 [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases) 下载 `twilight_dusk-1.2.0-neoforge.1.jar` 放入 `mods/`
+3. 从 [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases) 下载 `twilight_dusk-1.3.0-neoforge.1.jar` 放入 `mods/`
 4. 可选：放入 Lootr（Boss 宝箱独立掉落）或 Jade（塔灵信息框）
 
 ### 构建与运行
@@ -92,7 +97,7 @@ Twilight Dusk is an expansion project for Twilight Forest. This repository conta
 
 The core content has been migrated and verified through compilation, dedicated-server startup, client startup, data loading, structure generation checks, Lootr container tests, and combat runtime tests.
 
-Version `1.2.0-neoforge.1` is released and available on [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases).
+Version `1.3.0-neoforge.1` is released and available on [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases).
 
 | Component | Version |
 | --- | --- |
@@ -104,7 +109,7 @@ Version `1.2.0-neoforge.1` is released and available on [Releases](https://githu
 | Lootr | 1.21.1-1.11.38.127 |
 | Jade | 15.10.2+neoforge |
 | Mod ID | `twilight_dusk` |
-| Mod version | `1.2.0-neoforge.1` |
+| Mod version | `1.3.0-neoforge.1` |
 
 ### Included
 
@@ -115,9 +120,13 @@ Version `1.2.0-neoforge.1` is released and available on [Releases](https://githu
 - Five medals, Time Watch and Curios integration
 - Lootr Boss Chests and custom loot filling
 - Jade integration for Tower Spirit information
-- Three world structures with structure sets, template pools and NBT templates
+- Four world structures with structure sets, template pools and NBT templates (including the Wildmancer Courtyard and its Deglus boss)
 - 3D scepter models with arbitrary-angle geometry support
 - Fiery tools, Frosty Pick, Tower Destroyer, Naga weapon, Spirit Harness and Maze Gel
+- Deglus, Wildmancer Bolt, Corrosion effect and the wearable Deglus Trophy
+- Wasteland Blade, Wasteland Destroyer, Forged Steel, Sunset Crystal and two material harnesses
+- Thorny and Crystal Flower hairpins (magic resistance, magic damage bonus, armor penetration)
+- Terrorcotta, Coronation Carpet, Rope and Sinister Spawner courtyard blocks
 - Chinese and English localization
 
 ### Dependencies
@@ -128,12 +137,13 @@ Version `1.2.0-neoforge.1` is released and available on [Releases](https://githu
 - Jade (optional)
 
 Potion flasks, keepsake caskets and charms use the native Twilight Forest 1.21.1 implementations.
+The Lich Tower likewise uses the native Twilight Forest 1.21.1 revamp; this mod ships no duplicate tower structure.
 
 ### Installation
 
 1. Install Minecraft 1.21.1 and NeoForge 21.1.209 (or newer)
 2. Put The Twilight Forest and Curios API into `mods/`
-3. Download `twilight_dusk-1.2.0-neoforge.1.jar` from [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases) and put it into `mods/`
+3. Download `twilight_dusk-1.3.0-neoforge.1.jar` from [Releases](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases) and put it into `mods/`
 4. Optional: add Lootr (independent Boss chest loot) or Jade (Tower Spirit info box)
 
 ### Build and run

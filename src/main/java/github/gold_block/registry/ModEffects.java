@@ -15,6 +15,10 @@ public final class ModEffects {
     public static final DeferredHolder<MobEffect, MobEffect> DIZZINESS =
             MOB_EFFECTS.register("dizziness", DizzinessEffect::new);
 
+    /** 腐蚀：荒芜法师法术弹附加的降甲效果。 */
+    public static final DeferredHolder<MobEffect, MobEffect> CORROSION =
+            MOB_EFFECTS.register("corrosion", github.gold_block.effect.CorrosionEffect::new);
+
     private ModEffects() {
     }
 }

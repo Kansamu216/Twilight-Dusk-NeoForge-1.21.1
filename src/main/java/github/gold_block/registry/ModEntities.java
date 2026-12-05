@@ -97,6 +97,21 @@ public final class ModEntities {
                     .updateInterval(2)
                     .build(TwilightDusk.id("sunset_elf").toString()));
 
+    /** 荒芜法师：荒野法师庭院 Boss。 */
+    public static final DeferredHolder<EntityType<?>, EntityType<github.gold_block.entity.Deglus>> DEGLUS =
+            ENTITY_TYPES.register("deglus",
+                    () -> EntityType.Builder.of(github.gold_block.entity.Deglus::new, MobCategory.MONSTER)
+                            .sized(0.75F, 2.8875F).clientTrackingRange(10)
+                            .build(TwilightDusk.id("deglus").toString()));
+
+    /** 荒野弹：荒芜法师的远程投射物。 */
+    public static final DeferredHolder<EntityType<?>, EntityType<github.gold_block.entity.WildmancerBolt>>
+            WILDMANCER_BOLT = ENTITY_TYPES.register("wildmancer_bolt",
+            () -> EntityType.Builder.<github.gold_block.entity.WildmancerBolt>of(
+                            github.gold_block.entity.WildmancerBolt::new, MobCategory.MISC)
+                    .sized(0.35F, 0.35F).clientTrackingRange(4).updateInterval(10)
+                    .build(TwilightDusk.id("wildmancer_bolt").toString()));
+
     private static <T extends net.minecraft.world.entity.Entity> DeferredHolder<EntityType<?>, EntityType<T>> register(
             String name, EntityType.EntityFactory<T> factory, MobCategory category,
             float width, float height, int trackingRange) {

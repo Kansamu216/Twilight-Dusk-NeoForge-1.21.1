@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "harness",
+  "key": {
+    "F": {
+      "item": "twilightforest:alpha_yeti_fur"
+    },
+    "A": {
+      "item": "twilightforest:arctic_fur"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "pattern": [
+    "ALA",
+    "F F",
+    "ALA"
+  ],
+  "result": {
+    "id": "twilight_dusk:alpha_yeti_fur_harness",
+    "count": 1
+  }
+}

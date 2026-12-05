@@ -34,7 +34,7 @@ public class SpiritHarnessLayer extends RenderLayer<TowerSpirit, TowerSpiritMode
         if (spirit.isBaby() || !spirit.hasHarness()) return;
         harness.setupAnim(spirit, swing, amount, age, yaw, pitch);
         ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("twilight_dusk", "textures/entity/harness/"
-                + DyeColor.byId(spirit.getHarnessColor()).getName() + "_harness.png");
+                + spirit.getHarnessTexture() + "_harness.png");
         harness.renderToBuffer(pose, buffer.getBuffer(RenderType.entityCutoutNoCull(texture)), light,
                 OverlayTexture.NO_OVERLAY, -1);
     }
