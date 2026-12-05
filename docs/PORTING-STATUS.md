@@ -226,7 +226,8 @@
 - 长矛已由真实客户端确认：左键突刺有伤害、右键架矛可蓄力命中；「无投掷/无脱手」为原作设计（见 CONTENT-AUDIT 31）。
 - 幻影装备死亡保留已由真机确认：死亡后四件装备留在背包，重生后 GUI 可见。
 - 幻影骑士：手持武器外观已确认（主手为 `twilight_dusk:phantom_sword/axe/pickaxe`，`ItemInHandLayer` 正常挂载）；本体仅在冲锋阵型渲染属暮色森林自身行为，见 CONTENT-AUDIT 33。
-- 发布：`v1.3.0-neoforge.1`（[Release](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.3.0-neoforge.1)），产物 `twilight_dusk-1.3.0-neoforge.1.jar`（sha256 `7f08a599e663c1d3860eaf129564598e93a8db5e6b174231a53fd353a9a23f45`，1,751,695 字节），含荒芜法师、荒野法师庭院、发夹/废土/奖杯系统与庭院地图标记。上一版 `v1.2.0-neoforge.1` 见 [Release](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.2.0-neoforge.1)。
+- 发布：`v1.3.1-neoforge.1`（[Release](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.3.1-neoforge.1)），产物 `twilight_dusk-1.3.1-neoforge.1.jar`（sha256 `4897c31564f7d1a06aa1b8a39d1060e178799b6f5985e53cd787306a91578052`）。1.3.1 为 bug 修复版：娜迦鳞片挽具维度判断、塔灵飞行 AI 挽具倍率、庭院地图标记重复写入，详见 [UPSTREAM-FOLLOWUP-2026-12-05-BUGFIX.md](UPSTREAM-FOLLOWUP-2026-12-05-BUGFIX.md)。
+- 上一版：`v1.3.0-neoforge.1`（[Release](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.3.0-neoforge.1)，sha256 `7f08a599e663c1d3860eaf129564598e93a8db5e6b174231a53fd353a9a23f45`）含荒芜法师、荒野法师庭院、发夹/废土/奖杯系统与庭院地图标记；`v1.2.0-neoforge.1` 见 [Release](https://github.com/Kansamu216/Twilight-Dusk-NeoForge-1.21.1/releases/tag/v1.2.0-neoforge.1)。
 - 明确不迁移：药水瓶、骨灰盒、Charm（TF 1.21.1 已原生具备）、巫妖塔（TF 1.21.1 原生重写版，证据见 [LICH-TOWER-RESEARCH.md](LICH-TOWER-RESEARCH.md)）。
 
 

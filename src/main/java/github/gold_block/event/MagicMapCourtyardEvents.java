@@ -27,9 +27,7 @@ import twilightforest.item.mapdata.TFMagicMapData;
 @EventBusSubscriber(modid = TwilightDusk.MODID)
 public final class MagicMapCourtyardEvents {
 
-    private static final ResourceKey<Level> TWILIGHT_FOREST =
-            ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,
-                    ResourceLocation.fromNamespaceAndPath("twilightforest", "twilight_forest"));
+    private static final ResourceKey<Level> TWILIGHT_FOREST = twilightforest.init.TFDimension.DIMENSION_KEY;
 
     private MagicMapCourtyardEvents() {
     }

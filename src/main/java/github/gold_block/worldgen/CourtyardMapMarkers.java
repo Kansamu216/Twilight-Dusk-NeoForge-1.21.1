@@ -61,6 +61,11 @@ public final class CourtyardMapMarkers {
      * @return 本次尝试写入的标记数量
      */
     public static int addMarkers(ServerLevel level, TFMagicMapData data) {
+        // 地图上只需要一个庭院图标；已有则直接跳过，避免每 40 tick 重复写装饰
+        // 触发 setDirty 与同步包（超出显示范围时原版会自动移除，下次扫描会补上）。
+        if (hasMarker(data)) {
+            return 0;
+        }
         Holder<Structure> courtyard = level.registryAccess()
                 .registryOrThrow(Registries.STRUCTURE)
                 .getHolder(COURTYARD)
@@ -95,6 +100,16 @@ public final class CourtyardMapMarkers {
             }
         }
         return added;
+    }
+
+    private static boolean hasMarker(TFMagicMapData data) {
+        var marker = ModMapDecorations.WILDMANCER_COURTYARD.get();
+        for (net.minecraft.world.level.saveddata.maps.MapDecoration decoration : data.getDecorations()) {
+            if (decoration.type().value() == marker) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isCandidate(List<StructurePlacement> placements,

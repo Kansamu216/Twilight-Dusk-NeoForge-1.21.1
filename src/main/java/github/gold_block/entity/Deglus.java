@@ -94,7 +94,7 @@ public class Deglus extends Monster {
     private static final double MELEE_STRIKE_REACH_SQR = 9.0D;
 
     private static final ResourceKey<LootTable> CHEST_LOOT =
-            ResourceKey.create(Registries.LOOT_TABLE, TwilightDuskId("entities/deglus"));
+            ResourceKey.create(Registries.LOOT_TABLE, id("entities/deglus"));
 
     @Nullable
     private LivingEntity pendingMeleeTarget;
@@ -560,8 +560,8 @@ public class Deglus extends Monster {
         return sound != null ? sound : fallback;
     }
 
-    private static ResourceLocation TwilightDuskId(String path) {
-        return ResourceLocation.fromNamespaceAndPath(github.gold_block.TwilightDusk.MODID, path);
+    private static ResourceLocation id(String path) {
+        return github.gold_block.TwilightDusk.id(path);
     }
 
     /** 二阶段近战：5 tick 起手后判定命中。 */

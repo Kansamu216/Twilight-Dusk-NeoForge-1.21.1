@@ -240,7 +240,9 @@ public class TowerSpirit extends Animal {
             return level().getBiome(blockPosition()).is(ModTags.COLD_BIOMES) ? 1.25F : 1.0F;
         }
         if (harness.is(ModItems.NAGA_SCALE_HARNESS.get())) {
-            return level().dimension().location().equals(TwilightDusk.id("twilight_forest"))
+            // 注意：这里必须用暮色森林的维度常量，早前误写成 twilight_dusk:twilight_forest，
+            // 导致该挽具在暮色森林里永远不生效。
+            return level().dimension().equals(twilightforest.init.TFDimension.DIMENSION_KEY)
                     || level().getBiome(blockPosition()).is(BiomeTags.IS_FOREST) ? 1.25F : 1.0F;
         }
         return 1.0F;
@@ -390,7 +392,9 @@ public class TowerSpirit extends Animal {
 
     @Override
     protected float getRiddenSpeed(Player player) {
-        return (float) (getAttributeValue(Attributes.FLYING_SPEED) * 5 / 3 * harnessSpeedScale());
+        // 上游 1.20.1 此处未乘挽具倍率；挽具加成只作用于 moveRelative 与飞行 AI（见上两处），
+        // 这里保持一致，避免骑乘手感被重复放大。
+        return (float) getAttributeValue(Attributes.FLYING_SPEED) * 5 / 3;
     }
 
     @Override
@@ -808,7 +812,8 @@ public class TowerSpirit extends Animal {
                     }
                 }
             }
-            setDeltaMovement(getDeltaMovement().add(step.scale(getAttributeValue(Attributes.FLYING_SPEED) * 5 / 3)));
+            setDeltaMovement(getDeltaMovement().add(
+                    step.scale(getAttributeValue(Attributes.FLYING_SPEED) * 5 / 3 * harnessSpeedScale())));
             float yaw = -(float) Mth.atan2(delta.x, delta.z) * Mth.RAD_TO_DEG;
             setYRot(yaw);
             yBodyRot = yaw;
